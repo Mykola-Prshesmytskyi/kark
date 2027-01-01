@@ -3,6 +3,7 @@ import { S, save, put, drop, uid } from './store.js';
 import * as P from './program.js';
 import { $, A, F, views, go, back, swap, render, sheet, closeSheet, esc, f, val, mm, day, long, many, head, empty, icon, field, area, toast, here, copyText } from './ui.js';
 import * as tg from './tg.js';
+import { word, latest } from './learn.js';
 
 // ================= таймер кардіо й мови
 const TL = () => S.live?.kind === 'time' ? S.live : null;
@@ -83,14 +84,14 @@ F.cardio = (v, { id, t }) => {
 // ================= мова
 views.lang = () => {
   const L = S.program?.language, t = P.iso(), m = P.monday(t), e = P.shift(m, 6);
-  if (!L) return head('Мова') + empty('Плану ще нема', 'Закинь JSON з розділом language. Час можна записувати й без плану.', '<button class="btn" data-a="go" data-v="import">Закинути програму</button><button class="btn q" data-a="lAdd">Записати час</button>') + recent();
+  if (!L) return head('Мова') + empty('Плану ще нема', 'Дай відповідь на кілька питань, і я складу промпт для АІ. Її відповідь закинеш сюди.', '<button class="btn" data-a="langai">Скласти план з АІ</button><button class="btn q" data-a="go" data-v="import">Вже маю JSON</button><button class="btn q" data-a="lAdd">Записати час</button>') + mine() + recent();
   const pl = {}; for (const b of Object.values(L.week).flat()) pl[b.skill] = (pl[b.skill] || 0) + b.minutes;
   for (const s of S.study) if (s.date >= m && s.date <= e) pl[s.skill] ??= 0;
   const all = Object.values(pl).reduce((a, b) => a + b, 0), done = P.studied(m, e), today = P.plan(t).language, nx = today.find(b => P.studied(t, t, b.skill) < b.minutes);
   return head(esc(L.title) + (L.level || L.goal ? ` ${esc([L.level, L.goal].filter(Boolean).join(' → '))}` : ''), `${P.DAY[P.wd(t)]}, ${long(t)}`)
     + `<div><span class="num mid">${done}</span> з ${all} хв за тиждень</div>`
     + `<div class="skills">${Object.entries(pl).map(([k, v]) => { const d = P.studied(m, e, k); return `<div class="mt"><p><span>${P.SKILL[k]}</span><span class="mut">${v ? `${d} з ${v} хв` : d + ' хв'}</span></p><s><i style="width:${v ? Math.min(100, d / v * 100) : 100}%"></i></s></div>`; }).join('')}</div>`
-    + `<section><h2>Сьогодні</h2>${today.map(b => block(b, t)).join('') || '<p class="mut">За планом сьогодні вихідний.</p>'}<button class="btn q" data-a="lAdd">Записати час вручну</button></section>` + recent()
+    + `<section><h2>Сьогодні</h2>${today.map(b => block(b, t)).join('') || '<p class="mut">За планом сьогодні вихідний.</p>'}<button class="btn q" data-a="lAdd">Записати час вручну</button></section>` + mine() + recent() + '<button class="btn q" data-a="langai">Новий план з АІ</button>'
     + (nx ? `<div class="foot"><button class="btn" data-a="lStart" data-skill="${nx.skill}" data-min="${nx.minutes}" data-note="${esc(nx.note)}">Почати: ${P.SKILL[nx.skill].toLowerCase()}, ${nx.minutes} хв</button></div>` : '');
 };
 export const block = (b, d) => { const ok = P.studied(d, d, b.skill) >= b.minutes; return `<div class="row"><button class="ckb" data-a="lCheck" data-skill="${b.skill}" data-min="${b.minutes}" data-d="${d}" role="checkbox" aria-checked="${ok}" aria-label="${P.SKILL[b.skill]}, ${b.minutes} хв"><i class="ck ${ok ? 'on' : ''}"></i></button><button class="g" data-a="${d === P.iso() ? 'lStart' : 'lCheck'}" data-d="${d}" data-skill="${b.skill}" data-min="${b.minutes}" data-note="${esc(b.note)}"><b>${P.SKILL[b.skill]}</b><small>${esc(S.program.language.title)}, ${b.minutes} хв${b.note ? `<br>${esc(b.note)}` : ''}</small></button></div>`; };
@@ -101,6 +102,7 @@ A.lCheck = ({ skill, min, d }) => {
   else put('study', { date: d, skill, min: min - was, auto: true });
   tg.hit('medium'); render();
 };
+const mine = () => `<section><h2>Слова</h2>${latest('', 3).map(w => word(w)).join('')}<button class="btn q" data-a="${S.words.length ? 'go" data-v="words' : 'word'}">${S.words.length ? `Усі слова, ${S.words.length}` : 'Записати слово'}</button></section>`;
 const recent = () => { const l = [...S.study].sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.u - a.u).slice(0, 6); return l.length ? `<section><h2>Записи</h2>${l.map(x => `<button class="row" data-a="lDel" data-id="${x.id}"><span class="g"><b>${P.SKILL[x.skill]}</b><small>${day(x.date)}${x.note ? ', ' + esc(x.note) : ''}</small></span><span class="num">${x.min} хв</span></button>`).join('')}</section>` : ''; };
 A.lDel = ({ id }) => { const x = S.study.find(s => s.id === id); sheet(`<h2>${P.SKILL[x.skill]}, ${x.min} хв</h2><p>${long(x.date)}${x.note ? '. ' + esc(x.note) : ''}</p><button class="btn q" data-a="lDrop" data-id="${id}">Видалити запис</button>`); };
 A.lDrop = ({ id }) => { drop('study', id); closeSheet(); render(); };
@@ -121,9 +123,10 @@ views.books = () => {
     + (q.length ? `<section><h2>Черга</h2>${q.map(b => `<div class="row"><button class="g" data-a="go" data-v="book" data-id="${b.id}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small></button><button class="tog" data-a="bRead" data-id="${b.id}">Почати</button></div>`).join('')}</section>` : '')
     + `<button class="btn ${now.length ? 'q' : ''}" data-a="bEdit">Додати книгу</button>`
     + (S.ideas.length ? `<section><h2>Останні ідеї</h2>${[...S.ideas].sort((a, b) => b.u - a.u).slice(0, 3).map(idea).join('')}</section>` : '')
+    + (S.words.length ? `<section><h2>Нові слова</h2>${latest('', 3).map(w => word(w)).join('')}<button class="btn q" data-a="go" data-v="words">Усі слова, ${S.words.length}</button></section>` : '')
     + (old.length ? `<section><h2>Прочитані</h2>${old.map(b => `<button class="row" data-a="go" data-v="book" data-id="${b.id}"><span class="g"><b>${esc(b.title)}</b><small>${esc(b.author)}${b.author ? ', ' : ''}${day(b.doneAt)} ${b.doneAt.slice(0, 4)}</small></span><span class="mut">${many(S.ideas.filter(i => i.book === b.id).length, 'ідея', 'ідеї', 'ідей')}</span></button>`).join('')}</section>` : '')
     + (S.books.length ? '' : '<p class="mut">Додай книгу, яку читаєш зараз, або закинь чергу у JSON.</p>')
-    + (now.length ? '<div class="foot"><button class="btn" data-a="idea">Записати ідею</button></div>' : '');
+    + (now.length ? '<div class="foot"><div class="two"><button class="btn" data-a="idea">+ Ідея</button><button class="btn" data-a="word">+ Слово</button></div></div>' : '');
 };
 const idea = i => `<button class="qt" data-a="idea" data-id="${i.id}"><span>${esc(i.text)}</span>${i.act ? `<b>Що роблю: ${esc(i.act)}</b>` : ''}<small>${esc(book(i.book)?.title || 'Без книги')}${i.page ? ', с. ' + i.page : ''}</small></button>`;
 views.book = ({ id }) => {
@@ -132,7 +135,8 @@ views.book = ({ id }) => {
   return head(esc(b.title), esc(b.author), `<button class="tog" data-a="bEdit" data-id="${id}">Змінити</button>`)
     + (b.status === 'done' ? `<p>Прочитано ${long(b.doneAt)} ${b.doneAt.slice(0, 4)}</p>` : b.status === 'reading' ? `<div class="mt"><p><span>Сторінка ${b.page || 0}${b.pages ? ' з ' + b.pages : ''}</span></p>${b.pages ? `<s><i style="width:${Math.min(100, b.page / b.pages * 100)}%"></i></s>` : ''}</div>` : '')
     + `<section><h2>Що дала книга</h2>${l.map(idea).join('') || '<p class="mut">Ще нічого не записано.</p>'}</section>`
-    + `<div class="foot"><button class="btn" data-a="idea" data-book="${id}">Записати ідею</button>${b.status === 'reading' ? `<div class="two"><button class="btn q" data-a="page" data-id="${id}">Сторінка</button><button class="btn q" data-a="bDone" data-id="${id}">Прочитав</button></div>` : b.status === 'queue' ? `<button class="btn q" data-a="bRead" data-id="${id}">Почати читати</button>` : ''}</div>`;
+    + `<section><h2>Нові слова</h2>${latest(id).map(w => word(w, false)).join('') || '<p class="mut">Незнайомі слова з цієї книги будуть тут.</p>'}</section>`
+    + `<div class="foot"><div class="two"><button class="btn" data-a="idea" data-book="${id}">+ Ідея</button><button class="btn" data-a="word" data-book="${id}">+ Слово</button></div>${b.status === 'reading' ? `<div class="two"><button class="btn q" data-a="page" data-id="${id}">Сторінка</button><button class="btn q" data-a="bDone" data-id="${id}">Прочитав</button></div>` : b.status === 'queue' ? `<button class="btn q" data-a="bRead" data-id="${id}">Почати читати</button>` : ''}</div>`;
 };
 A.bRead = ({ id }) => { put('books', { ...book(id), status: 'reading', page: book(id).page || 0 }); tg.hit('medium'); render(); };
 A.bDone = ({ id }) => { const b = book(id); if (b.pages && b.page < b.pages) put('pages', { date: P.iso(), book: id, n: b.pages - b.page }); put('books', { ...b, status: 'done', doneAt: P.iso(), page: b.pages || b.page }); tg.hit('heavy'); closeSheet(); render(); toast('Прочитано. Запиши, що взяв з книги.'); };
@@ -140,7 +144,7 @@ A.page = ({ id, d }) => { const b = id ? book(id) : S.books.find(x => x.status =
 F.page = (v, { id, d }) => { const b = book(id), p = Math.round(val(v.p)); if (!(p >= 0) || (b.pages && p > b.pages)) return toast(b.pages ? `У книзі ${b.pages} сторінок` : 'Вкажи номер сторінки'); if (p > (b.page || 0)) put('pages', { date: d || P.iso(), book: id, n: p - (b.page || 0) }); put('books', { ...b, page: p }); closeSheet(); render(); };
 A.bEdit = ({ id }) => { const b = id ? book(id) : {}; sheet(`<h2>${id ? 'Змінити книгу' : 'Нова книга'}</h2><form data-f="book" data-id="${id || ''}">${field('title', 'Назва', b.title, 'required')}${field('author', 'Автор', b.author)}${field('pages', 'Сторінок', b.pages || '', 'inputmode="numeric"')}${id ? `<button class="btn">Зберегти</button><button type="button" class="btn q" data-a="bDel" data-id="${id}">Видалити книгу</button>` : '<button class="btn">Зберегти</button>'}<label>Статус<select name="status">${[['reading', 'Читаю'], ['queue', 'У черзі'], ['done', 'Прочитав']].map(([k, n]) => `<option value="${k}" ${k === (b.status || 'reading') ? 'selected' : ''}>${n}</option>`).join('')}</select></label></form>`); };
 F.book = (v, { id }) => { const b = id ? book(id) : { id: uid(), page: 0 }; if (!v.title.trim()) return toast('Вкажи назву'); put('books', { ...b, title: v.title.trim(), author: v.author.trim(), pages: Math.round(val(v.pages)) || null, status: v.status, doneAt: v.status === 'done' ? b.doneAt || P.iso() : null }); closeSheet(); render(); };
-A.bDel = async ({ id }) => { if (!await tg.confirmBox('Видалити книгу разом з ідеями?')) return; S.ideas.filter(i => i.book === id).forEach(i => drop('ideas', i.id)); drop('books', id); closeSheet(); go('books'); };
+A.bDel = async ({ id }) => { if (!await tg.confirmBox(S.words.some(w => w.book === id) ? 'Видалити книгу разом з ідеями? Слова лишаться.' : 'Видалити книгу разом з ідеями?')) return; S.ideas.filter(i => i.book === id).forEach(i => drop('ideas', i.id)); drop('books', id); closeSheet(); go('books'); };
 A.idea = ({ id, book: bk }) => {
   const i = id ? S.ideas.find(x => x.id === id) : { book: bk || S.books.find(b => b.status === 'reading')?.id };
   sheet(`<h2>${id ? 'Ідея' : 'Нова ідея'}</h2><form data-f="idea" data-id="${id || ''}"><label>Книга<select name="book">${S.books.map(b => `<option value="${b.id}" ${b.id === i.book ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></label>${area('text', 'Думка', i.text, 'required')}${area('act', 'Що роблю з цим', i.act)}${field('page', 'Сторінка', i.page || '', 'inputmode="numeric"')}<button class="btn">Зберегти</button>${id ? `<button type="button" class="btn q" data-a="iDel" data-id="${id}">Видалити</button>` : ''}</form>`);

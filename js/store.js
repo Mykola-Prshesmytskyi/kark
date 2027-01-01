@@ -4,7 +4,7 @@ import { cloud } from './tg.js';
 const KEY = 'kark';
 export const LOGS = ['workouts', 'cardio', 'study', 'pages'];
 const LISTS = ['books', 'ideas', 'notes', 'alts'];
-const ALL = [...LOGS, ...LISTS];
+const ALL = [...LOGS, ...LISTS, 'words'];
 
 const blank = () => ({ v: 1, program: null, prev: null, names: {}, del: {}, set: { u: 0, sound: true, bar: 20 }, live: null, edit: null, seen: {}, ...Object.fromEntries(ALL.map(k => [k, []])) });
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -61,6 +61,7 @@ const sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < 
 const byId = l => [...l].sort((a, b) => a.id < b.id ? -1 : 1);
 export function split() {
   const docs = { core: { program: S.program, prev: S.prev, names: sorted(S.names), set: S.set, del: sorted(S.del), ...Object.fromEntries(LISTS.map(k => [k, byId(S[k])])) } };
+  if (S.words.length) docs.words = { words: byId(S.words) };   // окремо, бо список довгий і росте
   for (const k of LOGS) for (const r of byId(S[k])) ((docs['log-' + r.date.slice(0, 7)] ??= {})[k] ??= []).push(r);
   return docs;
 }
@@ -119,7 +120,7 @@ async function run(c) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { write(); if (timer) sync(); } });
 
-export const backup = () => JSON.stringify({ format: 'kark-backup/1', made: new Date().toISOString(), ...split().core, ...Object.fromEntries(LOGS.map(k => [k, S[k]])) });
+export const backup = () => JSON.stringify({ format: 'kark-backup/1', made: new Date().toISOString(), ...split().core, words: S.words, ...Object.fromEntries(LOGS.map(k => [k, S[k]])) });
 export function restore(b) {
   // чого зараз нема, те повертаємо як новий запис, навіть якщо його колись видалили
   const now = Date.now() + 1, c = { ...b, del: {} };

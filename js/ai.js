@@ -24,6 +24,7 @@ const RULES = `Правила формату kark/1:
    kind: run, bike, row, rope, walk, swim, other. Замість minutes можна
    intervals: { warmup, rounds, work, rest, cooldown }, час у секундах.
 10. language: { title, level, goal, week: { mon: [{ skill, minutes, note }], ... } }
+    note: конкретне завдання. Можна списком, тоді це рядок на кожен тиждень.
     skill: vocab, grammar, listening, reading, speaking, writing.
 11. books: { year_goal, pages_per_day, queue: [{ title, author, pages }] }
 12. reminders: час "ГГ:ХХ" для training, cardio, language, books
@@ -43,6 +44,32 @@ export const PROMPT = `Склади мені програму й віддай Т
 
 ${RULES}`;
 
+// ---- окремий промпт для мови, з відповідей анкети
+export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const WHY = ['Робота', 'Переїзд', 'Іспит', 'Подорожі', 'Фільми й ігри', 'Читати книжки', 'Просто говорити'];
+export function langPrompt(f) {
+  const days = P.DAYS.filter(d => f.days.includes(d)), zero = f.from === '0', low = l => l.map(x => x.toLowerCase()).join(', ');
+  const words = [...S.words].sort((a, b) => b.at - a.at).slice(0, 30).map(w => w.word), part = { 15: [15], 30: [10, 20], 45: [10, 15, 20], 60: [15, 20, 25], 90: [20, 30, 40] }[f.min], kinds = [...new Set(['vocab', ...f.weak, 'listening', 'grammar'])];
+  const week = Object.fromEntries(days.slice(0, 1).map(d => [d, part.map((p, i) => ({ skill: kinds[i], minutes: p, note: ['завдання на тиждень 1', 'на тиждень 2', 'на тиждень 3', 'на тиждень 4, повторення'] }))]));
+  const sample = { format: 'kark/1', title: f.lang.trim(), language: { title: f.lang.trim(), level: zero ? 'A0' : f.from, goal: f.to, week }, ...(f.time && { reminders: { language: f.time } }) };
+  return `Ти викладач мови. Склади мені план занять на 4 тижні й віддай ТІЛЬКИ JSON, без пояснень.
+
+Про мене:
+- мова: ${f.lang.trim()}
+- рівень зараз: ${zero ? 'з нуля' : f.from}, хочу ${f.to}${f.why.length ? `\n- навіщо: ${low(f.why)}` : ''}
+- займаюсь: ${days.map(d => P.DAY[d].toLowerCase()).join(', ')}, по ${f.min} хвилин
+${f.weak.length ? `- найгірше дається: ${low(f.weak.map(k => P.SKILL[k]))}\n` : ''}${f.more.trim() ? `- ще про мене: ${f.more.trim()}\n` : ''}
+Яким має бути план:
+- тільки ці дні: ${days.join(', ')}. Сума minutes за кожен день: ${f.min}.
+- ${part.length === 1 ? 'один блок на день, навички чергуй' : `${part.length} блоки на день`}.${f.weak.length ? ' Те, що дається найгірше, став частіше.' : ''} Слова потроху щодня.
+- note це готове завдання українською: тема, що саме зробити і де взяти матеріал. Сів і почав. Не пиши загального «повчити граматику».
+- note завжди список із 4 рядків, по одному на тиждень. Кожен тиждень трохи складніший, четвертий повторює попередні.
+- матеріали тільки безкоштовні й такі, що точно існують. Не впевнений у посиланні, дай назву, за якою я знайду сам.${zero ? '\n- починаю з нуля: спершу вимова, алфавіт і найпотрібніші фрази.' : ''}${words.length ? `\n- у блоки vocab додай слова, які я виписав: ${words.join(', ')}.` : ''}
+
+Формат. skill буває тільки: vocab (слова), grammar (граматика), listening (слухання), reading (читання), speaking (розмова), writing (письмо). Ось зразок одного дня, зроби так само всі дні:
+${JSON.stringify(sample, null, 1)}`;
+}
+
 const sets = l => l.map(s => `${s.w}×${s.r}`).join(', ');
 export function report() {
   const to = P.iso(), from = P.shift(to, -27), p = S.program || {}, o = [], within = l => l.filter(x => x.date >= from && x.date <= to).sort((a, b) => a.date < b.date ? -1 : 1);
@@ -59,6 +86,8 @@ export function report() {
   if (p.language || Object.keys(sk).length) { const pl = {}; for (const b of Object.values(p.language?.week || {}).flat()) pl[b.skill] = (pl[b.skill] || 0) + b.minutes * 4; o.push('', `МОВА${p.language ? `: ${p.language.title} ${p.language.level} → ${p.language.goal}` : ''}, хвилин за 4 тижні:`, ...[...new Set([...Object.keys(pl), ...Object.keys(sk)])].map(k => `  ${k}: ${sk[k] || 0}${pl[k] ? ` із ${pl[k]}` : ''}`)); }
   const B = S.books.filter(b => b.status !== 'queue');
   if (B.length) o.push('', 'КНИГИ:', ...B.filter(b => b.status === 'reading' || b.doneAt >= from).map(b => `  ${b.title}: ${b.status === 'done' ? 'прочитано ' + b.doneAt : 'читаю, с. ' + (b.page || 0)}`));
+  const V = S.words.filter(w => w.date >= from).slice(-60);
+  if (V.length) o.push('', 'НОВІ СЛОВА З КНИГ:', '  ' + V.map(w => w.word).join(', '));
   const N = S.notes.filter(n => n.link?.startsWith('ex:') && n.date >= from);
   if (N.length) o.push('', 'НОТАТКИ ДО ВПРАВ:', ...N.map(n => `  ${P.name(n.link.slice(3))}: ${n.text.replace(/\n/g, ' ')}`));
   return o.join('\n') + '\n\nЩо змінити: [допиши свої побажання]\n\n' + RULES;

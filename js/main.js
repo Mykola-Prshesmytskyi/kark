@@ -59,7 +59,7 @@ A.pickDay = ({ d }) => { here().p = d === P.iso() ? {} : { d }; tg.hit(); render
 let draft = '', res = null;
 views.import = () => head('Програма', 'JSON від АІ: зал, кардіо, мова, книги. Разом або окремо.')
   + (res ? preview() : `<section><label class="btn file">Вибрати файл<input type="file" id="file"></label><label>Або встав текст<textarea id="json" rows="7" spellcheck="false" placeholder='{ "format": "kark/1", … }'>${esc(draft)}</textarea></label><button class="btn q" data-a="check">Перевірити текст</button></section>
-  <section><h2>Ще нема файлу?</h2><p>Скопіюй промпт, допиши про себе й віддай будь-якій АІшці.</p><button class="btn q" data-a="prompt">Скопіювати промпт</button>${S.workouts.length ? '<button class="btn q" data-a="report">Звіт для АІ за 4 тижні</button>' : ''}</section>`);
+  <section><h2>Ще нема файлу?</h2><p>Скопіюй промпт, допиши про себе й віддай будь-якій АІшці.</p><button class="btn q" data-a="prompt">Промпт для всієї програми</button><button class="btn q" data-a="langai">План тільки для мови</button>${S.workouts.length ? '<button class="btn q" data-a="report">Звіт для АІ за 4 тижні</button>' : ''}</section>`);
 views.import.after = () => {
   $('#file')?.addEventListener('change', async e => { const x = e.target.files[0]; if (!x) return; if (x.size > 5e6) return toast('Файл завеликий'); load(await x.text()); });
   $('#json')?.addEventListener('input', e => { draft = e.target.value; });

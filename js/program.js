@@ -115,7 +115,7 @@ export function parse(text) {
       wk[d] = l.map((x, i) => {
         if (!SKILL[x?.skill]) err(`Мова, ${DAY[d].toLowerCase()}, блок ${i + 1}: skill має бути одним із ${Object.keys(SKILL).join(', ')}, а там ${show(x?.skill)}.`);
         if (!num(x?.minutes, 1, 600)) err(`Мова, ${DAY[d].toLowerCase()}, блок ${i + 1}: minutes має бути числом, а там ${show(x?.minutes)}.`);
-        return { skill: x?.skill, minutes: x?.minutes, ...(x?.note && { note: String(x.note) }) };
+        return { skill: x?.skill, minutes: x?.minutes, ...(Array.isArray(x?.note) ? x.note.length && { note: x.note.map(String) } : x?.note && { note: String(x.note) }) };
       });
     }
     p.language = { title: str(L, 'title', 'language', false) || 'Мова', level: L.level ? String(L.level) : '', goal: L.goal ? String(L.goal) : '', week: wk };
@@ -144,7 +144,7 @@ export function parse(text) {
 // ---- встановлення: міняються тільки ті розділи, які є у файлі
 export function install(p) {
   const old = S.program?.empty ? null : S.program, now = Date.now(), n = { ...old, at: { ...old?.at } };
-  for (const k of ['training', 'cardio', 'language', 'books', 'reminders']) if (p[k]) { n[k] = p[k]; n.at[k] = now; }
+  for (const k of ['training', 'cardio', 'language', 'books', 'reminders']) if (p[k]) { n[k] = k === 'reminders' && !p.training ? { ...old?.reminders, ...p.reminders } : p[k]; n.at[k] = now; }
   if (p.training || !old) { n.title = p.title; n.start = p.start || iso(); n.weeks = p.weeks || null; }
   n.u = now; delete n.empty;
   if (old) S.prev = { ...old, u: now };
@@ -157,13 +157,19 @@ export function install(p) {
 export function undoInstall() { const p = S.prev; if (!p) return; S.prev = { ...S.program, u: Date.now() }; S.program = { ...p, u: Date.now() }; save(); }
 
 // ---- план на день
+// note мови буває списком: рядок на кожен тиждень. Завантажив під кінець тижня, то перший тиждень почнеться з понеділка.
+function lesson(b, s) {
+  if (!Array.isArray(b.note)) return b;
+  const t = iso(new Date(S.program.at?.language || Date.now())), m = shift(monday(t), DAYS.indexOf(wd(t)) > 3 ? 7 : 0), i = Math.floor(gap(m, monday(s)) / 7);
+  return { ...b, note: b.note[Math.max(0, i) % b.note.length] };
+}
 export const has = k => !!S.program?.[k];
 export function plan(s) {
   const d = wd(s), P = S.program || {};
   return {
     training: P.training?.days.filter(x => x.weekdays.includes(d)) || [],
     cardio: P.cardio?.sessions.filter(x => x.weekdays.includes(d)) || [],
-    language: P.language?.week[d] || [], pages: P.books?.pages_per_day || 0,
+    language: (P.language?.week[d] || []).map(b => lesson(b, s)), pages: P.books?.pages_per_day || 0,
   };
 }
 export const minutes = c => c.minutes ?? Math.round((c.intervals.warmup + c.intervals.rounds * (c.intervals.work + c.intervals.rest) + c.intervals.cooldown) / 60);

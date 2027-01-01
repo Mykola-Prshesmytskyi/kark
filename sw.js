@@ -1,6 +1,6 @@
 // Спершу мережа, а якщо в залі нема інтернету, то збережена копія.
-const C = 'kark-2';
-const FILES = ['./', 'css/fonts.css', 'css/app.css', 'js/main.js', 'js/ui.js', 'js/tg.js', 'js/store.js', 'js/program.js', 'js/gym.js', 'js/gear.js', 'js/library.js', 'js/past.js', 'js/life.js', 'js/ai.js', 'example.json',
+const C = 'kark-3';
+const FILES = ['./', 'css/fonts.css', 'css/app.css', 'js/main.js', 'js/ui.js', 'js/tg.js', 'js/store.js', 'js/program.js', 'js/gym.js', 'js/gear.js', 'js/library.js', 'js/past.js', 'js/learn.js', 'js/life.js', 'js/ai.js', 'example.json',
   ...['watch', 'caw', 'record', 'sleep'].map(n => `crow/${n}-head.svg`), ...['golos', 'tektur'].flatMap(n => ['latin', 'cyrillic', 'cyrillic-ext'].map(s => `fonts/${n}-${s}.woff2`))];
 const SDK = 'https://telegram.org/js/telegram-web-app.js';
 
