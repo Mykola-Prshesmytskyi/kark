@@ -8,6 +8,8 @@ export const SKILL = { vocab: 'Слова', grammar: 'Граматика', liste
 export const KIND = { run: 'Біг', bike: 'Велосипед', row: 'Гребля', rope: 'Скакалка', walk: 'Ходьба', swim: 'Плавання', other: 'Кардіо' };
 export const EQ = { barbell: 'разом із грифом', dumbbell: 'одна гантель', belt: 'вага на поясі', machine: 'вага на тренажері', cable: 'вага на блоці', bodyweight: 'додаткова вага' };
 
+export const EQN = { barbell: 'штанга', dumbbell: 'гантелі', machine: 'тренажер', cable: 'блок', bodyweight: 'своя вага', belt: 'своя вага з поясом' };
+
 // ---- дати
 export const iso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const date = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -65,6 +67,8 @@ export function parse(text) {
     const p = x.progress ?? base?.progress; o.add = isObj(p) && num(p.add, 0, 100) ? p.add : base?.add || 0;
     if (x.progress != null && !(isObj(x.progress) && num(x.progress.add, 0, 100))) err(`${w}: progress має виглядати як {"when":"all_top","add":2.5}.`);
     if (x.note) o.note = String(x.note);
+    if (x.anim != null) o.anim = String(x.anim);
+    if (x.last != null) { if (typeof x.last === 'string' && readSets(x.last)) o.last = x.last; else err(`${w}: last має виглядати як "80x6/6/6", а там ${show(x.last)}.`); }
     return o;
   };
 
@@ -145,7 +149,7 @@ export function install(p) {
   n.u = now; delete n.empty;
   if (old) S.prev = { ...old, u: now };
   S.program = n;
-  for (const d of p.training?.days || []) for (const x of d.exercises) for (const e of [x, ...x.alternatives]) S.names[e.id] = { title: e.title, equipment: e.equipment, unit: e.unit };
+  for (const d of p.training?.days || []) for (const x of d.exercises) for (const e of [x, ...x.alternatives]) S.names[e.id] = { title: e.title, equipment: e.equipment, unit: e.unit, ...(e.anim && { anim: e.anim }) };
   const have = new Set(S.books.map(b => b.title.toLowerCase()));
   for (const b of p.books?.queue || []) if (!have.has(b.title.toLowerCase())) { have.add(b.title.toLowerCase()); put('books', { id: uid(), title: b.title, author: b.author, pages: b.pages, page: 0, status: 'queue' }); }
   save();
@@ -166,10 +170,28 @@ export const minutes = c => c.minutes ?? Math.round((c.intervals.warmup + c.inte
 export const studied = (from, to, skill) => S.study.filter(x => x.date >= from && x.date <= to && (!skill || x.skill === skill)).reduce((a, x) => a + x.min, 0);
 export const estimate = d => Math.max(5, Math.round(d.exercises.reduce((a, e) => a + e.sets * (45 + e.rest), 0) / 300) * 5);
 
+// ---- «80x6/6/6» або «45x15/50x15»: вага, повтори по підходах
+const X = '[xх×*]', N = '\\d+(?:[.,]\\d+)?', SETS = new RegExp(`${N}\\s*${X}\\s*${N}(?:\\s*/\\s*(?:${N}\\s*${X}\\s*)?${N})*`, 'i');
+export function readSets(t) {
+  const m = String(t ?? '').match(SETS); if (!m) return null;
+  const nn = s => parseFloat(s.replace(',', '.')); let w = 0;
+  const l = m[0].split('/').map(s => { const p = s.trim().split(new RegExp(X, 'i')); if (p[1] !== undefined) w = nn(p[0]); return { w, r: Math.floor(nn(p.at(-1))) }; }).filter(s => s.r > 0 && s.r <= 1000 && s.w <= 1000);
+  return l.length ? l.slice(0, 30) : null;
+}
+// що було до застосунку: поле last або «Минуле 80x6/6/6» у нотатці вправи
+export const prior = e => readSets(e.last) || readSets(e.note?.match(/(?:минул|останн|попередн)\S*\s*:?\s*(\d.*)/i)?.[1]);
+
+// ---- заміни: з програми і додані власноруч
+export const variants = e => { const l = [e, ...(e.alternatives || [])], have = new Set(l.map(x => x.id)); for (const a of S.alts) if (a.slot === e.id && !have.has(a.ex.id)) { have.add(a.ex.id); l.push({ sets: e.sets, lo: e.lo, hi: e.hi, rest: e.rest, unit: e.unit, add: 0, weight: null, ...a.ex, own: a.id }); } return l; };
+export function addAlt(slot, ex) {
+  S.names[ex.id] ??= { title: ex.title, equipment: ex.equipment, unit: ex.unit || 'rep' };
+  if (!variants(slot).some(x => x.id === ex.id)) put('alts', { id: uid(), slot: slot.id, ex }); else save();
+}
+
 // ---- історія вправи
 export const sorted = () => [...S.workouts].sort((a, b) => a.start - b.start);
 export function history(id) {
-  return sorted().flatMap(w => { const sets = w.ex.filter(e => e.id === id).flatMap(e => e.sets); return sets.length ? [{ id: w.id, date: w.date, start: w.start, sets }] : []; });
+  return sorted().flatMap(w => { const sets = w.ex.filter(e => e.id === id).flatMap(e => e.sets); return sets.length ? [{ id: w.id, date: w.date, day: w.day, start: w.start, sets }] : []; });
 }
 export const top = sets => Math.max(...sets.map(s => s.w));
 export const orm = s => s.r <= 1 ? s.w : s.w * (1 + s.r / 30);
@@ -178,9 +200,10 @@ export const name = id => S.names[id]?.title || id;
 
 // Робоча вага: остання з історії, плюс надбавка, якщо всі підходи на верхній межі.
 // Щойно завантажена програма важливіша за історію: її вагу вже порахувала АІ.
-export function suggest(e) {
-  const h = history(e.id).at(-1);
-  if (!h || (e.weight !== null && (S.program?.at?.training || 0) > h.start)) return { w: e.weight ?? (h ? top(h.sets) : e.equipment === 'barbell' ? S.set.bar : 0), up: 0, last: h };
+// Та сама вправа у важкий і легкий день має різну вагу, тому спершу дивимось історію цього дня.
+export function suggest(e, day) {
+  const all = history(e.id), same = day ? all.filter(x => x.day === day) : all, h = same.at(-1), any = h || all.at(-1);
+  if (!h || (e.weight !== null && (S.program?.at?.training || 0) > h.start)) return { w: e.weight ?? (any ? top(any.sets) : e.equipment === 'barbell' ? S.set.bar : 0), up: 0, last: any };
   const w = top(h.sets), work = h.sets.filter(s => s.w === w), full = e.hi && e.add && work.length >= e.sets && work.every(s => s.r >= e.hi);
   return { w: w + (full ? e.add : 0), up: full ? e.add : 0, last: h };
 }

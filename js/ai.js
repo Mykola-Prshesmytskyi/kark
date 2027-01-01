@@ -11,6 +11,8 @@ const RULES = `Правила формату kark/1:
 6. Вправа: id, title, equipment, sets, reps ("6-8", 10 або "max"), weight (кг), rest, note.
    equipment: barbell, dumbbell, machine, cable, belt, bodyweight.
    Для dumbbell вага однієї гантелі, для barbell разом із грифом.
+   Бери звичні назви для id: barbell-bench-press, lat-pulldown, leg-extension.
+   last: "80x6/6/6" — вага й повтори минулого разу, якщо я їх написав.
    Не знаєш вагу — став null. Вправа на час: "unit": "sec", reps у секундах.
    rest — перерва між підходами в секундах. training.rest діє для всіх вправ,
    rest у вправі або в заміні перекриває його. Важкі базові 150–240, дрібні 60–90.

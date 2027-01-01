@@ -4,6 +4,7 @@ import * as P from './program.js';
 import { $, A, F, views, go, back, render, here, sheet, closeSheet, esc, f, day, long, many, say, empty, head, icon, weekdays, toast, copyText } from './ui.js';
 import * as tg from './tg.js';
 import { tickRest } from './gym.js';
+import './past.js';
 import { tickTimer, block } from './life.js';
 import { PROMPT, report } from './ai.js';
 
@@ -20,7 +21,7 @@ function words(t, pl) {
     if (S.workouts.some(x => x.date === t && x.day === d.id)) return ['watch', 'Зал закрито. Відпочивай.'];
     const m = P.missed(), lim = S.program.reminders?.missed_days || 2;
     if (m >= lim) return ['caw', `Пропущено ${many(m, 'тренування', 'тренування', 'тренувань')}. ${esc(d.title)} чекає.`];
-    const e = d.exercises[0], s = P.suggest(e);
+    const e = d.exercises[0], s = P.suggest(e, d.id);
     if (!s.w) return ['watch', `Сьогодні ${esc(d.title)}. Починай.`];
     return ['watch', `${esc(e.title)}: сьогодні ${f(s.w)}.${s.last ? ` Минулого разу ${f(P.top(s.last.sets))} на ${Math.max(...s.last.sets.filter(x => x.w === P.top(s.last.sets)).map(x => x.r))}.` : ''}`];
   }
@@ -31,21 +32,27 @@ views.today = ({ d }) => {
   const now = P.iso(), t = d || now, set = `<button class="icb" data-a="go" data-v="settings" aria-label="Налаштування">${icon('set')}</button>`;
   if (loading) return head('Карк') + '<p class="mut">Дістаю твої дані з Telegram…</p>';
   if (!active()) return head('Карк', '', set) + empty('Порожньо', 'Скопіюй промпт, віддай його АІшці, а готовий JSON закинь сюди.', '<button class="btn" data-a="go" data-v="import">Закинути програму</button><button class="btn q" data-a="prompt">Скопіювати промпт для АІ</button><button class="btn q" data-a="demo">Спробувати на прикладі</button>');
-  const pl = P.plan(t), m = P.monday(t), w = P.week(t), [pose, text] = words(now, P.plan(now)), past = t <= now;
+  const pl = P.plan(t), m = P.monday(t), w = P.week(t), [pose, text] = words(now, P.plan(now)), past = t <= now, on = t === now ? '' : `data-d="${t}"`, extra = S.workouts.filter(x => x.date === t && !pl.training.some(k => k.id === x.day));
   const read = S.pages.filter(x => x.date === t).reduce((a, x) => a + x.n, 0), bk = S.books.find(b => b.status === 'reading');
   const rows = [
-    ...pl.training.map(x => { const ok = S.workouts.some(k => k.date === t && k.day === x.id); return `<button class="row" data-a="go" data-v="day" data-id="${esc(x.id)}"><i class="ck ${ok ? 'on' : ''}"></i><span class="g"><b>${esc(x.title)}</b><small>${many(x.exercises.length, 'вправа', 'вправи', 'вправ')}, близько ${P.estimate(x)} хв</small></span></button>`; }),
-    ...pl.cardio.map(x => `<button class="row" data-a="go" data-v="cardio" data-id="${esc(x.id)}"><i class="ck ${S.cardio.some(k => k.date === t && k.sid === x.id) ? 'on' : ''}"></i><span class="g"><b>${esc(x.title)}</b><small>${P.KIND[x.kind]}, ${P.minutes(x)} хв</small></span></button>`),
+    ...pl.training.map(x => { const ok = S.workouts.some(k => k.date === t && k.day === x.id); return `<button class="row" data-a="go" data-v="day" data-id="${esc(x.id)}" ${on}><i class="ck ${ok ? 'on' : ''}"></i><span class="g"><b>${esc(x.title)}</b><small>${many(x.exercises.length, 'вправа', 'вправи', 'вправ')}, близько ${P.estimate(x)} хв</small></span></button>`; }),
+    ...extra.map(x => `<button class="row" data-a="go" data-v="entry" data-id="${x.id}"><i class="ck on"></i><span class="g"><b>${esc(x.title)}</b><small>${many(x.ex.length, 'вправа', 'вправи', 'вправ')}, поза розкладом</small></span></button>`),
+    ...pl.cardio.map(x => `<button class="row" data-a="go" data-v="cardio" data-id="${esc(x.id)}" ${on}><i class="ck ${S.cardio.some(k => k.date === t && k.sid === x.id) ? 'on' : ''}"></i><span class="g"><b>${esc(x.title)}</b><small>${P.KIND[x.kind]}, ${P.minutes(x)} хв</small></span></button>`),
     ...pl.language.map(x => block(x, t)),
-    ...(pl.pages && past ? [`<button class="row" data-a="page"><i class="ck ${read >= pl.pages ? 'on' : ''}"></i><span class="g"><b>Читати ${many(pl.pages, 'сторінку', 'сторінки', 'сторінок')}</b><small>${read ? `є ${read}. ` : ''}${bk ? esc(bk.title) : 'обери книгу'}</small></span></button>`] : [])];
+    ...(pl.pages && past ? [`<button class="row" data-a="page" ${on}><i class="ck ${read >= pl.pages ? 'on' : ''}"></i><span class="g"><b>Читати ${many(pl.pages, 'сторінку', 'сторінки', 'сторінок')}</b><small>${read ? `є ${read}. ` : ''}${bk ? esc(bk.title) : 'обери книгу'}</small></span></button>`] : [])];
+  const undone = pl.training.find(x => !S.workouts.some(k => k.date === t && k.day === x.id)), short = s => s.length > 16 ? 'тренування' : s;
   const next = t === now && pl.training.find(x => !S.workouts.some(k => k.date === t && k.day === x.id));
-  return head(`${P.DAY[P.wd(t)]}, ${long(t)}`, w < 1 ? '' : S.program.weeks && w <= S.program.weeks ? `Тиждень ${w} з ${S.program.weeks}` : `Тиждень ${w}`, set)
+  return head(`${P.DAY[P.wd(t)]}, ${long(t)}`, '', set)
+    + `<div class="wn"><button data-a="week" data-n="-7" aria-label="Минулий тиждень">${icon('prev')}</button><span>${w < 1 ? 'До старту програми' : S.program.weeks && w <= S.program.weeks ? `Тиждень ${w} з ${S.program.weeks}` : `Тиждень ${w}`}</span><button data-a="week" data-n="7" aria-label="Наступний тиждень">${icon('next')}</button></div>`
     + `<div class="wk">${P.DAYS.map((k, i) => { const s = P.shift(m, i), q = P.plan(s), z = q.training.length ? 'sq' : q.cardio.length ? 'ci' : 'li', ok = S.workouts.some(x => x.date === s) || S.cardio.some(x => x.date === s); return `<button data-a="pickDay" data-d="${s}" ${s === t ? 'aria-current="date"' : ''} aria-label="${P.DAY[k]}, ${long(s)}${ok ? ', зроблено' : ''}">${P.SHORT[i]}<i class="${z} ${ok ? 'ok' : ''}"></i></button>`; }).join('')}</div>`
     + (t === now ? say(pose, text) : '') + `<section>${rows.join('') || '<p class="mut">На цей день нічого не заплановано.</p>'}</section>`
+    + (t < now ? `${undone ? '' : `<button class="btn q" data-a="past" data-d="${t}" ${pl.training.length ? 'data-day=""' : ''}>Записати ${pl.training.length || extra.length ? 'ще одне ' : ''}тренування</button>`}<button class="btn q" data-a="pickDay" data-d="${now}">До сьогодні</button>` : '')
     + (S.live ? `<div class="foot"><button class="btn" data-a="go" data-v="${S.live.kind === 'gym' ? 'work' : 'timer'}">Повернутися до «${esc(S.live.title)}»</button></div>`
-      : next ? `<div class="foot"><button class="btn" data-a="startDay" data-id="${esc(next.id)}">Почати ${esc(next.title)}</button></div>`
+      : next ? `<div class="foot"><button class="btn" data-a="startDay" data-id="${esc(next.id)}">Почати ${esc(short(next.title))}</button></div>`
+      : undone && t < now ? `<div class="foot"><button class="btn" data-a="past" data-day="${esc(undone.id)}" data-d="${t}">Записати, що зробив</button></div>`
         : S.program.weeks && w > S.program.weeks && t === now ? '<div class="foot"><button class="btn" data-a="report">Звіт для АІ</button><button class="btn q" data-a="go" data-v="import">Закинути нову програму</button></div>' : '');
 };
+A.week = ({ n }) => A.pickDay({ d: P.shift(here().p.d || P.iso(), +n) });
 A.pickDay = ({ d }) => { here().p = d === P.iso() ? {} : { d }; tg.hit(); render(); };
 
 // ---- імпорт

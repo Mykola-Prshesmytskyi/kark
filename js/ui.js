@@ -20,15 +20,14 @@ export const empty = (title, text, btn = '') => `<div class="empty">${crow('slee
 export const head = (t, sub = '', right = '') => `<header class="hd"><div><h1>${t}</h1>${sub ? `<p class="mut">${sub}</p>` : ''}</div>${right}</header>`;
 
 const H = { 25: [100, 20, 'y'], 20: [100, 18, 'w'], 15: [84, 16, 'b'], 10: [70, 14, 'b2'], 5: [54, 11, 'w'], 2.5: [42, 9, 'b'], 1.25: [32, 7, 'b2'] };
-export function plates(kg) {
-  const p = side(kg).plates;
-  return `<div class="bar" aria-hidden="true"><i class="sl"></i><i class="co"></i>${p.map(x => `<i class="pl ${H[x][2]}" style="height:${H[x][0]}%;width:${H[x][1]}px"></i>`).join('')}<i class="sl end"></i></div>`;
+export const disks = (p, from = p.length) => p.map((x, i) => `<i class="pl ${H[x][2]} ${i >= from ? 'in' : ''}" style="height:${H[x][0]}%;width:${H[x][1]}px;--n:${i - from}"></i>`).join('');
+export function plateText(kg, bar = S.set.bar) {
+  if (kg < bar) return `менше за гриф ${f(bar)} кг`;
+  const { plates: p, rest } = side(kg, bar);
+  return (p.length ? p.map(f).join(' + ') + ' на сторону' : bar ? 'порожній гриф' : 'без млинців') + (rest ? `, ще ${f(rest)} нема чим` : '');
 }
-export function plateText(kg) {
-  if (kg < S.set.bar) return `менше за гриф ${f(S.set.bar)} кг`;
-  const { plates: p, rest } = side(kg);
-  return (p.length ? p.map(f).join(' + ') + ' на сторону' : 'порожній гриф') + (rest ? `, ще ${f(rest)} нема чим` : '');
-}
+// одноразові ефекти: їх ставить дія, а найближче перемальовування показує й забуває
+export const fx = {};
 
 // ---- навігація
 export const views = {};
@@ -36,25 +35,27 @@ export const TABS = [['today', 'День'], ['gym', 'Зал'], ['books', 'Кни
 const stack = [{ v: 'today', p: {} }];
 export const here = () => stack.at(-1);
 export function go(v, p = {}) {
-  closeSheet();
+  closeSheet(); fx.nav = 1;
   if (TABS.some(t => t[0] === v)) stack.length = 0;
   stack.push({ v, p }); render(); $('#view').scrollTop = 0;
 }
 export function back() {
   if (!$('#sheet').hidden) return closeSheet();
+  fx.nav = -1;
   if (stack.length > 1) stack.pop(); else if (here().v !== 'today') stack[0] = { v: 'today', p: {} };
   render(); $('#view').scrollTop = 0;
 }
-export function swap(v, p = {}) { stack.pop(); stack.push({ v, p }); render(); $('#view').scrollTop = 0; }
+export function swap(v, p = {}) { fx.nav = 1; stack.pop(); stack.push({ v, p }); render(); $('#view').scrollTop = 0; }
 export function render() {
   const { v, p } = here(), tab = TABS.find(t => t[0] === v);
   const box = $('#view');
   box.innerHTML = (stack.length > 1 && !tg.inTg ? '<button class="bk" data-a="back">Назад</button>' : '') + views[v](p);
-  box.className = 'v-' + v;
+  box.className = 'v-' + v + (fx.nav ? fx.nav > 0 ? ' nav' : ' nav bw' : '');
   $('#tabs').hidden = !tab;
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-a="tab" data-v="${k}" ${k === v ? 'aria-current="page"' : ''}>${icon(k)}${n}</button>`).join('');
   tg.back(stack.length > 1 || !$('#sheet').hidden);
   views[v].after?.(p);
+  for (const k in fx) delete fx[k];
 }
 
 // ---- шторка знизу

@@ -25,13 +25,13 @@ async function begin(x) {
 function end() { S.live = null; save(); tg.awake(false); tg.guardClose(false); }
 
 const ses = id => S.program?.cardio?.sessions.find(c => c.id === id);
-views.cardio = ({ id }) => {
+views.cardio = ({ id, d }) => {
   const c = ses(id); if (!c) return empty('Сесії вже нема', 'Програму змінили.');
   const v = c.intervals, h = S.cardio.filter(x => x.sid === id).sort((a, b) => a.date < b.date ? 1 : -1);
   return head(esc(c.title), `${P.KIND[c.kind]}, ${P.minutes(c)} хв${c.pulse ? ', пульс ' + esc(c.pulse) : ''}`) + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '')
     + (v ? `<section>${[v.warmup && ['Розминка', mm(v.warmup)], ['Швидко', `${v.rounds} × ${mm(v.work)}`], v.rest && ['Легко між раундами', mm(v.rest)], v.cooldown && ['Заминка', mm(v.cooldown)]].filter(Boolean).map(x => `<div class="row"><span class="g"><b>${x[0]}</b></span><span class="num">${x[1]}</span></div>`).join('')}</section>` : '')
     + (h.length ? `<section><h2>Минулі рази</h2>${h.slice(0, 8).map(x => `<button class="row" data-a="centry" data-id="${x.id}"><span class="g"><b>${day(x.date)}</b><small>${f(x.min)} хв${x.pulse ? ', пульс ' + x.pulse : ''}${x.rpe ? ', важкість ' + x.rpe : ''}</small></span>${x.km ? `<span class="num">${f(x.km)} км</span>` : ''}</button>`).join('')}</section>` : '')
-    + `<div class="foot"><button class="btn" data-a="cStart" data-id="${esc(id)}">Почати</button><button class="btn q" data-a="cSave" data-id="${esc(id)}">Записати без таймера</button></div>`;
+    + `<div class="foot">${d && d < P.iso() ? `<button class="btn" data-a="cSave" data-id="${esc(id)}" data-d="${d}">Записати за ${day(d)}</button>` : `<button class="btn" data-a="cStart" data-id="${esc(id)}">Почати</button><button class="btn q" data-a="cSave" data-id="${esc(id)}">Записати без таймера</button>`}</div>`;
 };
 A.cStart = ({ id }) => { const c = ses(id); begin({ sid: id, title: c.title, ph: phases(c), sport: c.kind }); };
 A.lStart = ({ skill, min, note }) => begin({ skill, title: P.SKILL[skill], ph: [{ t: 'work', d: min * 60, n: 0 }], note: note || '' });
@@ -63,18 +63,21 @@ export function tickTimer() {
   if ($('#all')) $('#all').textContent = mm(spent(l));
 }
 
-function cForm(id, title, min) {
-  sheet(`<h2>${esc(title)}</h2><form data-f="cardio" data-id="${esc(id)}" data-t="${esc(title)}">${field('min', 'Хвилини', f(min), 'inputmode="decimal" required')}${field('km', 'Дистанція, км', '', 'inputmode="decimal"')}${field('pulse', 'Середній пульс', '', 'inputmode="numeric"')}${field('rpe', 'Важкість від 1 до 10', '', 'inputmode="numeric"')}<button class="btn">Зберегти</button></form>`);
+const when = d => `<label>Дата<input type="date" name="date" value="${d || P.iso()}" max="${P.iso()}" required></label>`;
+const okDate = d => d && d <= P.iso() ? d : P.iso();
+function cForm(id, title, min, d) {
+  sheet(`<h2>${esc(title)}</h2><form data-f="cardio" data-id="${esc(id)}" data-t="${esc(title)}">${TL() ? '' : when(d)}${field('min', 'Хвилини', f(min), 'inputmode="decimal" required')}${field('km', 'Дистанція, км', '', 'inputmode="decimal"')}${field('pulse', 'Середній пульс', '', 'inputmode="numeric"')}${field('rpe', 'Важкість від 1 до 10', '', 'inputmode="numeric"')}<button class="btn">Зберегти</button></form>`);
 }
-A.cSave = ({ id }) => { const c = ses(id); cForm(id, c.title, P.minutes(c)); };
+A.cSave = ({ id, d }) => { const c = ses(id); cForm(id, c.title, P.minutes(c), d); };
 F.cardio = (v, { id, t }) => {
   const min = val(v.min), rpe = val(v.rpe), l = TL();
   if (!min || min < 0) return toast('Вкажи хвилини');
   if (rpe !== null && (rpe < 1 || rpe > 10)) return toast('Важкість має бути від 1 до 10');
   const own = l && l.sid === id;
-  put('cardio', { date: own ? l.date : P.iso(), sid: id, title: t, min, km: val(v.km), pulse: val(v.pulse), rpe, start: own ? l.start : Date.now() });
+  const date = own ? l.date : okDate(v.date), now = date === P.iso();
+  put('cardio', { date, sid: id, title: t, min, km: val(v.km), pulse: val(v.pulse), rpe, start: own ? l.start : now ? Date.now() : +P.date(date) + 7 * 36e5 });
   if (own) end();
-  closeSheet(); tg.hit('heavy'); go('today'); toast('Кардіо записано');
+  closeSheet(); tg.hit('heavy'); go('today', now ? {} : { d: date }); toast('Кардіо записано');
 };
 
 // ================= мова
@@ -90,7 +93,7 @@ views.lang = () => {
     + `<section><h2>Сьогодні</h2>${today.map(b => block(b, t)).join('') || '<p class="mut">За планом сьогодні вихідний.</p>'}<button class="btn q" data-a="lAdd">Записати час вручну</button></section>` + recent()
     + (nx ? `<div class="foot"><button class="btn" data-a="lStart" data-skill="${nx.skill}" data-min="${nx.minutes}" data-note="${esc(nx.note)}">Почати: ${P.SKILL[nx.skill].toLowerCase()}, ${nx.minutes} хв</button></div>` : '');
 };
-export const block = (b, d) => { const ok = P.studied(d, d, b.skill) >= b.minutes; return `<div class="row"><button class="ckb" data-a="lCheck" data-skill="${b.skill}" data-min="${b.minutes}" data-d="${d}" role="checkbox" aria-checked="${ok}" aria-label="${P.SKILL[b.skill]}, ${b.minutes} хв"><i class="ck ${ok ? 'on' : ''}"></i></button><button class="g" data-a="lStart" data-skill="${b.skill}" data-min="${b.minutes}" data-note="${esc(b.note)}"><b>${P.SKILL[b.skill]}</b><small>${esc(S.program.language.title)}, ${b.minutes} хв${b.note ? `<br>${esc(b.note)}` : ''}</small></button></div>`; };
+export const block = (b, d) => { const ok = P.studied(d, d, b.skill) >= b.minutes; return `<div class="row"><button class="ckb" data-a="lCheck" data-skill="${b.skill}" data-min="${b.minutes}" data-d="${d}" role="checkbox" aria-checked="${ok}" aria-label="${P.SKILL[b.skill]}, ${b.minutes} хв"><i class="ck ${ok ? 'on' : ''}"></i></button><button class="g" data-a="${d === P.iso() ? 'lStart' : 'lCheck'}" data-d="${d}" data-skill="${b.skill}" data-min="${b.minutes}" data-note="${esc(b.note)}"><b>${P.SKILL[b.skill]}</b><small>${esc(S.program.language.title)}, ${b.minutes} хв${b.note ? `<br>${esc(b.note)}` : ''}</small></button></div>`; };
 A.lCheck = ({ skill, min, d }) => {
   if (d > P.iso()) return toast('Цей день ще не настав');
   const was = P.studied(d, d, skill);
@@ -101,8 +104,8 @@ A.lCheck = ({ skill, min, d }) => {
 const recent = () => { const l = [...S.study].sort((a, b) => b.date < a.date ? -1 : b.date > a.date ? 1 : b.u - a.u).slice(0, 6); return l.length ? `<section><h2>Записи</h2>${l.map(x => `<button class="row" data-a="lDel" data-id="${x.id}"><span class="g"><b>${P.SKILL[x.skill]}</b><small>${day(x.date)}${x.note ? ', ' + esc(x.note) : ''}</small></span><span class="num">${x.min} хв</span></button>`).join('')}</section>` : ''; };
 A.lDel = ({ id }) => { const x = S.study.find(s => s.id === id); sheet(`<h2>${P.SKILL[x.skill]}, ${x.min} хв</h2><p>${long(x.date)}${x.note ? '. ' + esc(x.note) : ''}</p><button class="btn q" data-a="lDrop" data-id="${id}">Видалити запис</button>`); };
 A.lDrop = ({ id }) => { drop('study', id); closeSheet(); render(); };
-A.lAdd = () => sheet(`<h2>Записати час</h2><form data-f="study"><label>Навичка<select name="skill">${Object.entries(P.SKILL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>${field('min', 'Хвилини', '', 'inputmode="numeric" required')}${field('note', 'Що робив')}<button class="btn">Зберегти</button></form>`);
-F.study = v => { const m = Math.round(val(v.min)); if (!m || m < 1 || m > 1440) return toast('Вкажи хвилини'); put('study', { date: P.iso(), skill: v.skill, min: m, ...(v.note.trim() && { note: v.note.trim() }) }); closeSheet(); render(); };
+A.lAdd = () => sheet(`<h2>Записати час</h2><form data-f="study"><label>Навичка<select name="skill">${Object.entries(P.SKILL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>${when()}${field('min', 'Хвилини', '', 'inputmode="numeric" required')}${field('note', 'Що робив')}<button class="btn">Зберегти</button></form>`);
+F.study = v => { const m = Math.round(val(v.min)); if (!m || m < 1 || m > 1440) return toast('Вкажи хвилини'); put('study', { date: okDate(v.date), skill: v.skill, min: m, ...(v.note.trim() && { note: v.note.trim() }) }); closeSheet(); render(); };
 
 // ================= книги
 const yr = () => P.iso().slice(0, 4);
@@ -133,8 +136,8 @@ views.book = ({ id }) => {
 };
 A.bRead = ({ id }) => { put('books', { ...book(id), status: 'reading', page: book(id).page || 0 }); tg.hit('medium'); render(); };
 A.bDone = ({ id }) => { const b = book(id); if (b.pages && b.page < b.pages) put('pages', { date: P.iso(), book: id, n: b.pages - b.page }); put('books', { ...b, status: 'done', doneAt: P.iso(), page: b.pages || b.page }); tg.hit('heavy'); closeSheet(); render(); toast('Прочитано. Запиши, що взяв з книги.'); };
-A.page = ({ id }) => { const b = id ? book(id) : S.books.find(x => x.status === 'reading'); if (!b) return go('books'); sheet(`<h2>${esc(b.title)}</h2><form data-f="page" data-id="${b.id}">${field('p', 'На якій ти сторінці', b.page || '', 'inputmode="numeric" required autofocus')}<button class="btn">Зберегти</button><button type="button" class="btn q" data-a="bDone" data-id="${b.id}">Дочитав до кінця</button></form>`); };
-F.page = (v, { id }) => { const b = book(id), p = Math.round(val(v.p)); if (!(p >= 0) || (b.pages && p > b.pages)) return toast(b.pages ? `У книзі ${b.pages} сторінок` : 'Вкажи номер сторінки'); if (p > (b.page || 0)) put('pages', { date: P.iso(), book: id, n: p - (b.page || 0) }); put('books', { ...b, page: p }); closeSheet(); render(); };
+A.page = ({ id, d }) => { const b = id ? book(id) : S.books.find(x => x.status === 'reading'); if (!b) return go('books'); sheet(`<h2>${esc(b.title)}</h2><form data-f="page" data-id="${b.id}" data-d="${d || ''}">${field('p', 'На якій ти сторінці', b.page || '', 'inputmode="numeric" required autofocus')}<button class="btn">Зберегти</button><button type="button" class="btn q" data-a="bDone" data-id="${b.id}">Дочитав до кінця</button></form>`); };
+F.page = (v, { id, d }) => { const b = book(id), p = Math.round(val(v.p)); if (!(p >= 0) || (b.pages && p > b.pages)) return toast(b.pages ? `У книзі ${b.pages} сторінок` : 'Вкажи номер сторінки'); if (p > (b.page || 0)) put('pages', { date: d || P.iso(), book: id, n: p - (b.page || 0) }); put('books', { ...b, page: p }); closeSheet(); render(); };
 A.bEdit = ({ id }) => { const b = id ? book(id) : {}; sheet(`<h2>${id ? 'Змінити книгу' : 'Нова книга'}</h2><form data-f="book" data-id="${id || ''}">${field('title', 'Назва', b.title, 'required')}${field('author', 'Автор', b.author)}${field('pages', 'Сторінок', b.pages || '', 'inputmode="numeric"')}${id ? `<button class="btn">Зберегти</button><button type="button" class="btn q" data-a="bDel" data-id="${id}">Видалити книгу</button>` : '<button class="btn">Зберегти</button>'}<label>Статус<select name="status">${[['reading', 'Читаю'], ['queue', 'У черзі'], ['done', 'Прочитав']].map(([k, n]) => `<option value="${k}" ${k === (b.status || 'reading') ? 'selected' : ''}>${n}</option>`).join('')}</select></label></form>`); };
 F.book = (v, { id }) => { const b = id ? book(id) : { id: uid(), page: 0 }; if (!v.title.trim()) return toast('Вкажи назву'); put('books', { ...b, title: v.title.trim(), author: v.author.trim(), pages: Math.round(val(v.pages)) || null, status: v.status, doneAt: v.status === 'done' ? b.doneAt || P.iso() : null }); closeSheet(); render(); };
 A.bDel = async ({ id }) => { if (!await tg.confirmBox('Видалити книгу разом з ідеями?')) return; S.ideas.filter(i => i.book === id).forEach(i => drop('ideas', i.id)); drop('books', id); closeSheet(); go('books'); };

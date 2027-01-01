@@ -3,10 +3,10 @@ import { cloud } from './tg.js';
 
 const KEY = 'kark';
 export const LOGS = ['workouts', 'cardio', 'study', 'pages'];
-const LISTS = ['books', 'ideas', 'notes'];
+const LISTS = ['books', 'ideas', 'notes', 'alts'];
 const ALL = [...LOGS, ...LISTS];
 
-const blank = () => ({ v: 1, program: null, prev: null, names: {}, del: {}, set: { u: 0, sound: true, bar: 20 }, live: null, seen: {}, ...Object.fromEntries(ALL.map(k => [k, []])) });
+const blank = () => ({ v: 1, program: null, prev: null, names: {}, del: {}, set: { u: 0, sound: true, bar: 20 }, live: null, edit: null, seen: {}, ...Object.fromEntries(ALL.map(k => [k, []])) });
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 export const S = Object.assign(blank(), read(KEY, {}));
