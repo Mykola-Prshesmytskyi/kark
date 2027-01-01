@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Карк: дизайн-док</title>
+<meta name="claude:search" content="Дизайн-док застосунку Карк для Telegram: трекер тренувань, кардіо, книг, вивчення мови й нотаток, який працює з програмами у JSON. Містить макети екранів, нагадування і таймер відпочинку, приклад JSON-файлу, промпт для АІ, палітру, шрифти, компоненти і маскота-ворона. Чорно-жовта сувора спортзальна стилістика. Design doc, mini app, UI mockups, style guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Tektur:wght@600;800&display=swap">
+<style>
+:root{--k:#141412;--k2:#1e1e1b;--k3:#2c2c28;--g:#4b4c43;--b:#8f917f;--b2:#b9bbab;--w:#ecece2;--y:#dccb0c;
+--d:Tektur,"Arial Narrow",Impact,sans-serif;--n:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;color-scheme:dark;background:var(--k);color:var(--w);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:var(--d);font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.4vw,50px);max-width:20ch;text-wrap:balance}
+h3{font-size:20px;line-height:1.2}
+p{margin:0;max-width:66ch}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto;display:grid;gap:clamp(22px,3vw,36px)}
+.yel{background:var(--n),var(--y);color:var(--k)}.yel :focus-visible{outline-color:var(--k)}
+.bone{background:var(--n),#d5d6c8;color:var(--k)}.bone :focus-visible{outline-color:var(--k)}
+.dark2{background:var(--k2)}
+.lead{font-size:18px}
+.scroll,pre{overflow-x:auto}
+
+/* hero */
+.hero{position:relative;overflow:hidden;min-height:min(640px,58vw);padding-bottom:0}
+.hero .tx{position:relative;z-index:1;width:40%;padding-bottom:clamp(110px,13vw,180px)}
+.hero h1{font-size:clamp(76px,12.6vw,172px);line-height:.86;letter-spacing:-.02em;margin-bottom:22px}
+.hero p{font-size:clamp(17px,1.7vw,21px);line-height:1.4;font-weight:500}
+.hero svg{position:absolute;right:0;bottom:0;width:min(60%,880px);overflow:visible;display:block}
+nav{background:var(--k);border-bottom:1px solid var(--k3);z-index:5}
+nav .scroll{display:flex;gap:4px;padding:0 max(5vw,16px);max-width:calc(1240px + 10vw);margin:auto}
+nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:500;color:var(--b2)}nav a:hover{color:var(--y)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;list-style:none;margin:0;padding:0}
+.steps li{background:var(--k3);padding:20px;display:grid;gap:8px;align-content:start}
+.steps li:nth-child(3){background:var(--y);color:var(--k)}
+.steps svg{width:44px;height:44px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,56px);align-items:start}
+.duo>div{display:grid;gap:14px;align-content:start}
+ul.pl{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.pl li{padding-left:22px;position:relative}
+ul.pl li::before{content:"";position:absolute;left:0;top:.42em;width:10px;height:10px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:34px 22px}
+figure{margin:0;display:grid;gap:14px;align-content:start}
+figcaption{display:grid;gap:6px;color:var(--b2);font-size:15px}figcaption h3{color:var(--w)}
+.ph{width:100%;max-width:340px;height:668px;border:7px solid #050505;outline:1px solid var(--g);border-radius:34px;background:var(--n),var(--k);display:flex;flex-direction:column;overflow:hidden;font-size:14px;line-height:1.35;position:relative}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px;color:var(--b2);font-size:13px}.tg b{color:var(--w);font-size:15px}
+.sc{flex:1;padding:8px 14px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.sc h4{font:800 21px/1.08 var(--d);margin:0}
+.mut{color:var(--b2);font-size:13px}
+.tb{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--k3);background:#0e0e0d;padding:8px 4px 12px;font-size:13px;color:var(--b);text-align:center}
+.tb span{display:grid;justify-items:center;gap:3px;font-size:11.5px}.tb svg{width:22px;height:22px}.tb .on{color:var(--y)}
+.row{display:flex;align-items:center;gap:10px;background:var(--k3);padding:10px 12px}
+.row>div{flex:1}.row b{display:block;font-weight:600}
+.ck{flex:none;width:24px;height:24px;border:2px solid var(--b);display:grid;place-items:center}
+.ck.on{background:var(--y);border-color:var(--y)}.ck.on::after{content:"";width:6px;height:11px;border:solid var(--k);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(42deg)}
+.btn{display:block;width:100%;min-height:46px;border:0;background:var(--y);color:var(--k);font:800 16px/1 var(--d);padding:12px;text-align:center;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.btn.q{background:var(--g);color:var(--w)}
+.say{display:flex;gap:10px;align-items:center;background:var(--y);color:var(--k);padding:0 10px 0 0;font-size:13.5px;font-weight:500}
+.say img{flex:none;width:90px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px}
+.wk span{background:var(--k3);padding:6px 0 8px;display:grid;gap:5px;justify-items:center;color:var(--b2)}
+.wk i{width:12px;height:12px;background:var(--b)}.wk i.c{border-radius:50%;background:none;border:2px solid var(--b)}.wk i.r{height:2px;margin:5px 0}
+.wk .on{background:var(--w);color:var(--k);font-weight:600}.wk .on i{background:var(--k)}
+.bar{display:flex;align-items:center;height:84px}
+.bar .sl{height:9px;background:var(--b);flex:1}.bar .co{width:9px;height:26px;background:var(--b2)}
+.bar .p{display:block;margin-right:2px}
+.stp{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+.stp button{height:48px;border:0;background:var(--g);font:800 24px/1 var(--d)}
+.stp .num{font-size:38px}
+.st{display:grid;grid-template-columns:1.25fr 1fr .7fr 44px;align-items:center;background:var(--k3);border:0;padding:0 0 0 12px;text-align:left;min-height:44px;width:100%}
+.st.now{background:var(--w);color:var(--k)}.st .ck{justify-self:center}.st.now .ck{border-color:var(--k)}
+.sheet{position:absolute;inset:auto 0 0;background:var(--w);color:var(--k);padding:16px 14px 18px;display:grid;gap:8px;z-index:2}
+.sheet button.o{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:2px solid var(--b);background:none;min-height:54px;padding:8px 12px}
+.sheet button.o.on{border-color:var(--k);background:var(--y)}.sheet button.o b{display:block;font-weight:600}.sheet .num{font-size:19px;flex:none}
+.sheet :focus-visible{outline-color:var(--k)}.sheet .mut{color:var(--g)}
+.tog{align-self:flex-start;border:2px solid var(--y);background:none;color:var(--y);min-height:44px;padding:6px 14px;font-weight:600}
+.ln svg{width:100%;height:170px;display:block;touch-action:pan-y}
+.mt{display:grid;gap:5px}.mt div{display:flex;justify-content:space-between;gap:8px}
+.mt s{display:block;height:10px;background:var(--g);text-decoration:none}.mt s i{display:block;height:100%;background:var(--y)}
+.big{font:800 84px/.9 var(--d);letter-spacing:-.02em}
+.rnd{display:flex;gap:3px;height:38px;align-items:flex-end}.rnd i{flex:1;height:100%;background:var(--g)}.rnd i.r{height:40%;flex:1.5}.rnd i.d{background:var(--b2)}.rnd i.n{background:var(--y)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;background:var(--g);color:var(--w)}
+.qt{background:var(--w);color:var(--k);padding:12px;display:grid;gap:6px}
+.sp{display:flex;gap:3px;align-items:flex-end;height:92px;border-bottom:5px solid var(--b)}
+.sp i{width:25px;background:var(--b)}
+
+.rem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:22px}
+.rt{display:grid;gap:10px;align-content:start;font-size:15px}.rt h3{margin-top:10px}.rt h3:first-child{margin:0}.rt pre{background:#0c0c0b;border:1px solid var(--k3);padding:14px}
+.now{background:var(--n),var(--y);color:var(--k)}.now .tg,.now .tg b{color:var(--k)}.now>img{display:block;width:100%;margin:22px 0 -1px}.now .sc{background:var(--k);color:var(--w);padding-top:22px}.now .big{font-size:84px;color:var(--y)}
+.lock{background:var(--n),linear-gradient(#2c2c28,#0e0e0d)}
+.nt{display:flex;gap:10px;align-items:center;background:var(--w);color:var(--k);padding:10px;border-radius:14px}.nt img{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--y)}.nt b{display:flex;justify-content:space-between;gap:8px;font-weight:600}.nt b span{font-weight:400;color:var(--g)}
+@media(max-width:1100px){.rem{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.rem{grid-template-columns:minmax(0,1fr)}}
+
+/* json */
+pre{margin:0;background:var(--k);color:var(--w);padding:18px;font:13.5px/1.6 ui-monospace,Consolas,monospace;max-height:560px;overflow:auto;tab-size:2}
+.ch{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.cp{border:0;background:var(--k);color:var(--w);min-height:44px;padding:8px 18px;font-weight:600}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--b)}th{font-weight:600}
+code{font:.93em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}
+
+/* style */
+.sw{display:grid;grid-template-columns:5fr 3fr 2fr 1.4fr 1.4fr;gap:0}
+.sw div{min-height:170px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px}.sw b{font:800 18px/1.2 var(--d)}
+.comp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.comp>div{background:var(--k3);padding:20px;display:grid;gap:14px;align-content:start}
+.vo{display:grid;gap:2px}.vo div{display:grid;grid-template-columns:1fr 1fr;gap:2px}.vo span{padding:13px 16px;background:var(--k3)}.vo span:first-child{background:var(--w);color:var(--k);font-weight:500}.vo span:last-child{color:var(--b2)}
+.vo .h span{background:none;color:var(--b2);padding-block:4px;font-weight:600}
+
+/* crow states */
+.cr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.cr img{width:100%;display:block;background:#c5b608}
+.cr figcaption,.cr h3{color:var(--k)}
+.cr q{font-weight:600;quotes:"«" "»"}
+.stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;list-style:none;margin:0;padding:0}
+.stg li{background:var(--k3);padding:22px;display:grid;gap:10px;align-content:start}.stg li:first-child{background:var(--y);color:var(--k)}
+@media(max-width:1000px){.cr,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.comp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.hero{min-height:0}.hero .tx{width:auto;padding-bottom:8px}.hero svg{position:static;width:calc(100% + 5vw)}.duo,.stg{grid-template-columns:minmax(0,1fr)}.ph{margin:auto}.sw{grid-template-columns:1fr 1fr}.sw div{min-height:110px}.sw div:first-child{grid-column:1/-1}}
+@media(max-width:460px){.cr,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--b)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="i-day" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-gym" viewBox="0 0 24 24"><path d="M1 10h3v4H1zM20 10h3v4h-3zM5 5h4v14H5zM15 5h4v14h-4zM9 11h6v2H9z" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v15M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="M2 3h20v14H11l-5 5v-5H2zM7 8h10M7 12h6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M4 2h11l5 5v15H4zM8 10h8M8 14h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+
+<header class="band yel hero"><div class="in"><div class="tx">
+<h1>КАРК</h1>
+<p>Застосунок для Telegram, де в одному місці тренування, кардіо, книги, мова й нотатки. АІшка пише програму у JSON, ти закидаєш файл і починаєш.</p>
+</div></div>
+<svg viewBox="300 60 900 664" role="img" aria-label="Ворон сидить на грифі штанги">
+<path d="M820 470C888.4 507.2 998.2 643.8 1000 694C951.4 681.4 841.6 544.8 820 470Z" fill="#141412" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M830 460C902.4 493.5 1025.6 625.3 1032 676C981.8 666.3 858.6 534.5 830 460Z" fill="#141412" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M830 460C899.3 496.4 1022.6 628.1 1029 672.8C981.5 622 890.6 524.8 830 460Z" fill="#2f2f2b"/><path d="M840 450C913.1 480 1044.9 603.3 1056 652C1006.6 644.2 874.9 521 840 450Z" fill="#141412" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M840 450C910.4 482.9 1042.2 606.1 1052.8 649C1002 601.5 904.8 510.6 840 450Z" fill="#2f2f2b"/><path d="M642 536C646 566 656 582 667 592H687C698 580 706 562 710 536Z" fill="#141412"/><path d="M718 536C722 566 732 582 743 592H763C774 580 782 562 786 536Z" fill="#141412"/><path d="M500 250C480 300 462 346 468 402C482 498 590 562 716 564C772 566 820 560 866 566L960 560C930 486 872 392 796 322C746 276 690 250 664 196Z" fill="#141412"/><path d="M680 226C710 264 758 288 806 332C862 384 908 450 942 518C902 456 856 396 802 345C756 302 706 276 680 226Z" fill="#8f917f"/><path d="M494 372C502.2 378.5 513.3 398.9 511 406C501.7 404.7 490.5 384.4 494 372Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M532 384C540.2 390.5 551.3 410.9 549 418C539.7 416.7 528.5 396.4 532 384Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M572 376C580.2 382.5 591.3 402.9 589 410C579.7 408.7 568.5 388.4 572 376Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M500 424C508.2 430.5 519.3 450.9 517 458C507.7 456.7 496.5 436.4 500 424Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M540 436C548.2 442.5 559.3 462.9 557 470C547.7 468.7 536.5 448.4 540 436Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M582 430C590.2 436.5 601.3 456.9 599 464C589.7 462.7 578.5 442.4 582 430Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M554 476C562.2 482.5 573.3 502.9 571 510C561.7 508.7 550.5 488.4 554 476Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M592 486C600.2 492.5 611.3 512.9 609 520C599.7 518.7 588.5 498.4 592 486Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M630 498C638.2 504.5 649.3 524.9 647 532C637.7 530.7 626.5 510.4 630 498Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><g transform="translate(0 0) rotate(0 590 250)"><path d="M480 156C490 120 524 96 568 97C622 99 656 136 668 190C670 206 668 222 662 238C652 312 596 344 530 330C496 320 486 292 494 262C484 252 477 238 474 222Z" fill="#141412"/><path d="M506 232C506.8 253.1 483 286.1 467 286C461.9 270.8 485.7 237.9 506 232Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M508 250C507.3 274.3 479.2 315.8 462 318C457.7 301.2 485.7 259.7 508 250Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M520 262C518.8 290.4 488.3 344.1 470 350C465.7 331.3 496.2 277.6 520 262Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M503 256C501.5 269.7 486.3 296.6 478 300C476.7 291.1 492 264.3 503 256Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M515 270C512.7 287 495 322.3 486 328C485.1 317.4 502.8 282 515 270Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M531 276C530.4 293.9 516.4 332.9 508 340C506 329.2 520.1 290.1 531 276Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M549 276C550.6 292.8 541.4 330.6 534 338C530.8 328 539.9 290.2 549 276Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M552 107C600 102 640 130 655 180C659 194 662 206 664 216C654 206 647 194 642 180C628 138 598 114 552 107Z" fill="#8f917f"/><g transform="rotate(0 480 221)"><path d="M366 234C404 228 440 224 482 222C490 236 484 250 470 254C432 258 394 250 366 234Z" fill="#2f2f2b" stroke="#141412" stroke-width="4" stroke-linejoin="round"/><path d="M392 243C420 249 446 250 470 246C446 241 420 240 392 243Z" fill="#8f917f"/></g><g transform="rotate(0 480 221)"><path d="M484 152C440 150 390 174 352 224C347 231 350 237 358 235C398 224 440 220 486 220Z" fill="#141412" stroke="#141412" stroke-width="4" stroke-linejoin="round"/><path d="M486 158C442 158 400 180 366 220C396 200 432 190 486 196Z" fill="#8f917f"/><path d="M460 166C434 168 410 179 390 197C412 185 434 179 456 177Z" fill="#ecece2"/><path d="M508 158C493.8 167.9 456 175.2 446 170C453.3 161.4 491.2 154.1 508 158Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M510 172C492.9 182.6 447.8 191.8 436 187C445 178 490.1 168.9 510 172Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M510 186C495.1 196.8 454.9 206.6 444 202C451.6 193 491.9 183.2 510 186Z" fill="#141412" stroke="#141412" stroke-width="0" stroke-linejoin="round"/><path d="M500 171C488.8 177.1 459.5 185.1 452 184C457.9 179.3 487.2 171.4 500 171Z" fill="#4b4c43" stroke="#141412" stroke-width="0" stroke-linejoin="round"/></g><circle cx="546" cy="176" r="19" fill="#dccb0c"/><circle cx="542" cy="177" r="9.5" fill="#0b0b0a"/><circle cx="538" cy="172" r="3.2" fill="#ecece2"/><path d="M510 166C528 158 556 154 584 160L578 142L512 146Z" fill="#141412" transform="rotate(-9 546 160) translate(0 7)"/><path d="M516 156C538 144 564 141 586 149C564 148 540 151 518 162Z" fill="#8f917f" transform="rotate(-9 546 160) translate(0 6)"/></g><path d="M636 398C690.7 412.4 754 500 742 540C704.4 537.1 641.1 449.5 636 398Z" fill="#22221f" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M636 398C687.3 415 750.6 502.6 740.6 537.7C718.9 502 671.7 437.7 636 398Z" fill="#2f2f2b"/><path d="M652 384C717.8 406.6 811.6 518.7 808 566C764.6 559 670.7 446.9 652 384Z" fill="#22221f" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M652 384C714.5 409.4 808.3 521.5 805.9 563.1C772.2 517.7 702.5 435.4 652 384Z" fill="#2f2f2b"/><path d="M672 372C747.6 400.8 868.4 531.3 872 584C823.3 573.8 702.5 443.4 672 372Z" fill="#22221f" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M672 372C744.5 403.8 865.3 534.3 869.2 580.6C825.1 528.1 735.5 432.3 672 372Z" fill="#2f2f2b"/><path d="M694 360C778.5 395.2 922.5 542.8 932 600C878.5 586.4 734.5 438.8 694 360Z" fill="#22221f" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M694 360C775.4 398.2 919.4 545.8 928.6 596.2C875.5 537 768.8 428.6 694 360Z" fill="#2f2f2b"/><path d="M716 350C808.2 391.4 971.7 554.9 986 616C928.2 599 764.7 435.6 716 350Z" fill="#22221f" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M716 350C805.2 394.5 968.7 557.9 982.1 611.8C921.5 546.5 800.4 426.3 716 350Z" fill="#2f2f2b"/><path d="M616 372C659 381.7 700.5 447.1 686 478C655.4 476.9 613.9 411.4 616 372Z" fill="#2f2f2b" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M616 372C655.8 383.8 697.4 449.2 685.1 476.3C671.5 449.6 640.4 401.6 616 372Z" fill="#4b4c43"/><path d="M628 356C679.8 373.5 745.7 462.2 738 500C702.8 494.9 636.9 406.2 628 356Z" fill="#2f2f2b" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M628 356C676.8 375.8 742.7 464.5 736.5 497.7C713.3 461.9 664.2 396.7 628 356Z" fill="#4b4c43"/><path d="M646 342C704.9 364.9 790.5 469.5 788 512C749 504.1 663.5 399.5 646 342Z" fill="#2f2f2b" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M646 342C702 367.3 787.6 471.9 786.1 509.3C755.2 467.2 691.7 390.4 646 342Z" fill="#4b4c43"/><path d="M668 332C732.2 357.5 832.4 470.7 834 516C792.3 506.9 692.1 393.7 668 332Z" fill="#2f2f2b" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M668 332C729.4 360.1 829.6 473.3 831.7 513.1C795.1 467.6 720.8 384.5 668 332Z" fill="#4b4c43"/><path d="M694 326C760.9 351.3 869.7 465.7 874 512C830.9 503.3 722.1 388.8 694 326Z" fill="#2f2f2b" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M694 326C758.2 353.9 867 468.3 871.5 509C831.5 463 750.9 379 694 326Z" fill="#4b4c43"/><path d="M606 344C639.4 352 664 401.3 648 424C623.3 422.7 598.6 373.4 606 344Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M606 344C636.5 353.5 661.1 402.8 647.5 422.7C640 402.7 621.5 366.5 606 344Z" fill="#8f917f"/><path d="M614 326C654.6 338.6 701.2 406.3 692 436C663.7 432.9 617 365.2 614 326Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M614 326C651.9 340.4 698.6 408.2 691 434.2C674.8 406.9 640 357.1 614 326Z" fill="#8f917f"/><path d="M630 314C676.3 328.9 740.1 406.5 736 440C704.9 436.1 641.1 358.5 630 314Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M630 314C673.8 330.9 737.6 408.5 734.6 438C711.7 406.7 664.3 349.7 630 314Z" fill="#8f917f"/><path d="M652 308C701.4 321.4 776.2 399 776 434C743.5 431.3 668.6 353.6 652 308Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M652 308C699.1 323.6 774 401.3 774.3 432C747 400.5 691.5 343.5 652 308Z" fill="#8f917f"/><path d="M592 350C588 300 626 274 672 282C710 290 744 318 764 352C730 340 690 334 660 346C634 356 616 372 612 394C600 384 594 368 592 350Z" fill="#22221f"/><path d="M604 332C610 302 638 288 670 294C698 300 722 316 738 334C706 318 672 312 644 318C626 322 612 326 604 332Z" fill="#4b4c43"/><path d="M-3000 598H3000V622H-3000Z" fill="#2f2f2b"/><path d="M-3000 598H3000V604H-3000Z" fill="#8f917f"/><path d="M648 596C647 588 665 588 665 596C667 610 665 620 660 627L654 634L650 625C646 616 646 606 648 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M652 597C651 606 651 612 653 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/><path d="M668 596C667 588 685 588 685 596C687 610 685 620 680 627L674 640L670 625C666 616 666 606 668 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M672 597C671 606 671 612 673 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/><path d="M688 596C687 588 705 588 705 596C707 610 705 620 700 627L694 634L690 625C686 616 686 606 688 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M692 597C691 606 691 612 693 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/><path d="M724 596C723 588 741 588 741 596C743 610 741 620 736 627L730 634L726 625C722 616 722 606 724 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M728 597C727 606 727 612 729 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/><path d="M744 596C743 588 761 588 761 596C763 610 761 620 756 627L750 640L746 625C742 616 742 606 744 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M748 597C747 606 747 612 749 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/><path d="M764 596C763 588 781 588 781 596C783 610 781 620 776 627L770 634L766 625C762 616 762 606 764 596Z" fill="#4b4c43" stroke="#141412" stroke-width="3" stroke-linejoin="round"/><path d="M768 597C767 606 767 612 769 619" fill="none" stroke="#8f917f" stroke-width="3" stroke-linecap="round"/>
+<g fill="#141412"><rect x="1058" y="582" width="14" height="56"/><rect x="1076" y="496" width="38" height="228"/><rect x="1118" y="496" width="38" height="228"/><rect x="1160" y="540" width="20" height="140"/></g>
+<g fill="#8f917f"><rect x="1076" y="496" width="6" height="228"/><rect x="1118" y="496" width="6" height="228"/><rect x="1160" y="540" width="4" height="140"/></g>
+</svg></header>
+
+<nav aria-label="Розділи"><div class="scroll"><a href="#sut">Суть</a><a href="#ekrany">Екрани</a><a href="#nagad">Нагадування</a><a href="#json">JSON</a><a href="#styl">Стилістика</a><a href="#voron">Ворон</a><a href="#tekhnika">Техніка</a><a href="#etapy">Стан</a></div></nav>
+
+<section class="band" id="sut"><div class="in">
+<h2>Програму пише АІ, застосунок веде облік</h2>
+<ol class="steps">
+<li><svg viewBox="0 0 44 44"><path d="M4 6h36v24H20L10 40V30H4z" fill="none" stroke="#dccb0c" stroke-width="4"/><path d="M12 15h20M12 22h12" stroke="#dccb0c" stroke-width="4"/></svg><h3>Копіюєш промпт</h3><p>Кнопка в застосунку дає готовий текст для будь-якої АІшки. Дописуєш свої цілі.</p></li>
+<li><svg viewBox="0 0 44 44"><path d="M8 3h20l9 9v29H8z" fill="none" stroke="#dccb0c" stroke-width="4"/><path d="M19 17c-5 0 0 7-5 8 5 1 0 8 5 8M26 17c5 0 0 7 5 8-5 1 0 8-5 8" fill="none" stroke="#dccb0c" stroke-width="3"/></svg><h3>Отримуєш JSON</h3><p>Один файл на все: зал, кардіо, мова, книги. Або тільки те, що треба зараз.</p></li>
+<li><svg viewBox="0 0 44 44"><path d="M22 3v24M12 18l10 10 10-10M4 30v10h36V30" fill="none" stroke="#141412" stroke-width="5"/></svg><h3>Закидаєш у Карк</h3><p>Файлом або вставленим текстом. Бачиш, що всередині, і тиснеш «Почати».</p></li>
+<li><svg viewBox="0 0 44 44"><path d="M4 38l11-14 9 7L40 8M29 8h11v11" fill="none" stroke="#dccb0c" stroke-width="4"/></svg><h3>Віддаєш звіт назад</h3><p>Кнопка «Звіт для АІ» копіює результати за 4 тижні. З них АІ робить наступний блок.</p></li>
+</ol>
+<div class="duo">
+<div><h3>Що вміє</h3><ul class="pl">
+<li>Тренування: план по днях, ваги, підходи, таймер відпочинку, графік прогресу.</li>
+<li>Заміна вправи на льоту: зайнята лава, обираєш гантелі, і вага для них уже стоїть.</li>
+<li>Кардіо: рівномірне й інтервали, з таймером, пульсом і дистанцією.</li>
+<li>Книги: скільки прочитав за рік і що взяв з кожної.</li>
+<li>Мова: розклад на тиждень, скільки хвилин на яку навичку, план і факт.</li>
+<li>Нотатки: окремі або прив’язані до вправи, книги чи заняття.</li></ul></div>
+<div><h3>На чому стоїть дизайн</h3><ul class="pl">
+<li>Одна рука, між підходами. Кнопки від 44 px, головна дія внизу екрана.</li>
+<li>Записати підхід за один дотик. Вага й повтори вже підставлені, правиш тільки різницю.</li>
+<li>Історія не губиться. Нова версія програми не стирає старі результати.</li>
+<li>Без соцмереж, балів і магазину. Тільки цифри й ворон.</li></ul></div>
+</div></div></section>
+
+<section class="band dark2" id="ekrany"><div class="in">
+<h2>Вісім основних екранів, п’ять вкладок</h2>
+<p class="lead">На екрані «Тренування» можна натискати: міняй вагу, закривай підходи, заміни вправу. Дані в макетах вигадані.</p>
+<div class="phones">
+
+<figure><div class="ph"><div class="tg"><span>Закрити</span><b>Карк</b><span>•••</span></div><div class="sc">
+<div><h4>Понеділок, 15 березня</h4><span class="mut">Тиждень 3 з 8</span></div>
+<div class="wk"><span class="on">Пн<i></i></span><span>Вт<i></i></span><span>Ср<i class="c"></i></span><span>Чт<i></i></span><span>Пт<i></i></span><span>Сб<i class="c"></i></span><span>Нд<i class="r"></i></span></div>
+<div class="say"><img src="crow/watch-head.svg" alt=""><span>Жим сьогодні 85. Минулого разу 82,5 на вісім.</span></div>
+<div class="row"><i class="ck"></i><div><b>Верх A</b><span class="mut">4 вправи, близько 55 хв</span></div></div>
+<div class="row"><i class="ck on"></i><div><b>Нові слова</b><span class="mut">Англійська, 15 хв</span></div></div>
+<div class="row"><i class="ck"></i><div><b>Граматика</b><span class="mut">Англійська, 30 хв</span></div></div>
+<div class="row"><i class="ck"></i><div><b>Читати 20 сторінок</b><span class="mut">Чому ми спимо</span></div></div>
+<div class="btn" style="margin-top:auto">Почати Верх A</div></div><div class="tb" data-t="0"></div></div>
+<figcaption><h3>Сьогодні</h3>Усе на день одним списком. Квадрат у тижні означає зал, коло кардіо, риска відпочинок.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Назад</span><b>Верх A</b><span>•••</span></div><div class="sc" id="work"></div><div id="sheet"></div></div>
+<figcaption><h3>Тренування</h3>Млинці на грифі показують, що саме вішати на сторону. Заміна пише історію у свою вправу, тому графік жиму не псується.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Назад</span><b>Карк</b><span>•••</span></div><div class="sc">
+<h4>Жим штанги лежачи</h4>
+<div><span class="num" style="font-size:40px;color:var(--y)">+12,5 кг</span><br><span class="mut">робоча вага з 4 січня</span></div>
+<div class="ln"><div class="mut" id="ro" aria-live="polite">15 бер: 85 кг</div><svg id="ch" role="img" aria-label="Робоча вага в жимі зросла з 72,5 кг 4 січня до 85 кг 15 березня"></svg></div>
+<div class="row"><div><b>15 бер, 85 кг</b><span class="mut">8, 7, ще триває</span></div></div>
+<div class="row"><div><b>8 бер, 82,5 кг</b><span class="mut">8, 8, 8, 8</span></div><span class="tag">+2,5</span></div>
+<div class="btn q" style="margin-top:auto">Звіт для АІ</div></div><div class="tb" data-t="1"></div></div>
+<figcaption><h3>Прогрес у вагах</h3>По кожній вправі й по кожній заміні окремо. Проведи по графіку, щоб побачити дату й вагу.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Назад</span><b>Кардіо</b><span>•••</span></div><div class="sc">
+<div><h4>Інтервали на велосипеді</h4><span class="mut">34 хв разом із розминкою й заминкою</span></div>
+<div style="background:var(--y);color:var(--k);padding:16px 14px;display:grid;gap:8px"><b style="font-size:17px">Швидко, раунд 5 з 8</b><span class="big">0:42</span><span>Далі легко, 2:00</span></div>
+<div class="rnd" id="rnd" role="img" aria-label="Чотири раунди з восьми позаду, п’ятий триває"></div>
+<div class="row"><div><b>Пульс</b><span class="mut">вписуєш після або під час</span></div><span class="num" style="font-size:22px">164</span></div>
+<div class="row"><div><b>Дистанція</b></div><span class="num" style="font-size:22px">8,4 км</span></div>
+<div class="row"><div><b>Важкість, 1–10</b></div><span class="num" style="font-size:22px">8</span></div>
+<div class="btn" style="margin-top:auto">Пауза</div></div><div class="tb" data-t="1"></div></div>
+<figcaption><h3>Кардіо</h3>Цифру видно з двох метрів. На зміні раунду телефон вібрує, і вискакує ворон.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Закрити</span><b>Карк</b><span>•••</span></div><div class="sc">
+<div style="display:flex;align-items:end;gap:12px"><span class="big" style="color:var(--y)">5</span><span style="padding-bottom:6px">книг із 24 за 2027 рік<br><span class="mut">йдеш за планом</span></span></div>
+<div class="sp" role="img" aria-label="П’ять прочитаних книг на полиці"><i style="height:74px;background:var(--y)"></i><i style="height:86px"></i><i style="height:66px;background:var(--w)"></i><i style="height:80px;background:var(--g)"></i><i style="height:70px"></i></div>
+<div class="row"><div><b>Чому ми спимо</b><span class="mut">Метью Вокер, с. 212 з 392</span><div class="mt" style="margin-top:7px"><s><i style="width:54%"></i></s></div></div></div>
+<b>Ідеї з «Атомних звичок»</b>
+<div class="qt"><span>Звичку тримає обстановка, а не сила волі.</span><span style="font-weight:600">Що роблю: форма для залу з вечора лежить біля дверей.</span></div>
+<div class="btn" style="margin-top:auto">Записати ідею</div></div><div class="tb" data-t="2"></div></div>
+<figcaption><h3>Книги</h3>Кожна ідея має друге поле «Що роблю». Так видно, що книга дала на ділі.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Закрити</span><b>Карк</b><span>•••</span></div><div class="sc">
+<div><h4>Англійська, B1&nbsp;→&nbsp;B2</h4><span class="mut">П’ятниця, 19 березня</span></div>
+<div><span class="num" style="font-size:40px;color:var(--y)">180</span> <span>з 300 хв за тиждень</span></div>
+<div id="lang" style="display:grid;gap:11px"></div>
+<div class="row"><i class="ck"></i><div><b>Нові слова</b><span class="mut">15 хв, 20 карток</span></div></div>
+<div class="row"><i class="ck"></i><div><b>Граматика</b><span class="mut">30 хв, умовні речення</span></div></div>
+<div class="btn" style="margin-top:auto">Почати 15 хвилин</div></div><div class="tb" data-t="3"></div></div>
+<figcaption><h3>Мова</h3>План і факт по навичках. Одразу видно, що читання цього тижня ще не починав.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Закрити</span><b>Карк</b><span>•••</span></div><div class="sc">
+<h4>Нотатки</h4>
+<div class="row" style="background:none;border:2px solid var(--g);color:var(--b2)">Пошук</div>
+<div class="row"><div><span class="tag">Жим штанги</span><b style="margin-top:6px">Лікті ближче до корпуса</b><span class="mut">Тоді плече не болить. Перевірити на 85.</span></div></div>
+<div class="row"><div><span class="tag">Англійська</span><b style="margin-top:6px">Слова з подкасту</b><span class="mut">reluctant, to dwell on, outcome</span></div></div>
+<div class="row"><div><span class="tag">Без теми</span><b style="margin-top:6px">Ранок без телефона</b><span class="mut">Спершу 20 сторінок, потім екран.</span></div></div>
+<div class="btn" style="margin-top:auto">Нова нотатка</div></div><div class="tb" data-t="4"></div></div>
+<figcaption><h3>Нотатки</h3>Нотатка, прив’язана до вправи, сама з’являється на екрані цієї вправи.</figcaption></figure>
+
+<figure><div class="ph"><div class="tg"><span>Назад</span><b>Імпорт</b><span>•••</span></div><div class="sc" id="imp"></div></div>
+<figcaption><h3>Імпорт</h3>Перед стартом видно, що у файлі. Цифри на цьому макеті пораховані з прикладу JSON нижче.</figcaption></figure>
+</div></div></section>
+
+<section class="band" id="nagad"><div class="in">
+<h2>Телефон сам кличе до штанги</h2>
+<p class="lead">Перерву між підходами задаєш у JSON, у секундах. Закрив підхід, і відлік пішов сам.</p>
+<div class="rem">
+<figure><div class="ph"><div class="tg"><span>Назад</span><b>Відпочинок</b><span>•••</span></div><div class="sc">
+<div><h4>Жим штанги лежачи</h4><span class="mut">2 з 4 підходів зроблено</span></div>
+<div style="padding:26px 0 6px;text-align:center"><span class="big" style="font-size:104px;color:var(--y)">1:48</span></div>
+<div class="mt"><s style="height:14px"><i style="width:72%"></i></s><div class="mut"><span>лишилося</span><span>з 2:30</span></div></div>
+<div class="row"><div><b>Далі підхід 3</b><span class="mut">25 + 5 + 2,5 на сторону</span></div><span class="num" style="font-size:22px">85 × 8</span></div><div id="rb"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto"><div class="btn q">−30 с</div><div class="btn q">+30 с</div></div>
+<div class="btn">Пропустити</div></div></div>
+<figcaption><h3>Відлік</h3>Час береться з програми. Можна посунути на 30 секунд, не виходячи з екрана.</figcaption></figure>
+<figure><div class="ph now"><div class="tg"><span>Назад</span><b>Відпочинок</b><span>•••</span></div>
+<img src="crow/caw-head.svg" alt="Ворон каркає">
+<div class="sc"><span class="big">ПОРА</span><span style="font-size:19px;font-weight:600">Підхід 3: 85 кг на 8</span><span class="mut">Відпочинок 2:30 вийшов</span>
+<div class="btn" style="margin-top:auto">До штанги</div></div></div>
+<figcaption><h3>Час вийшов</h3>Екран спалахує жовтим, телефон вібрує тричі. За 10 секунд до кінця буде одна коротка вібрація.</figcaption></figure>
+<figure><div class="ph lock"><div class="sc"><div style="text-align:center;padding:34px 0 22px"><span class="mut" style="font-size:15px">понеділок, 15 березня</span><br><span style="font-size:76px;line-height:1;font-weight:500">17:30</span></div>
+<div class="nt"><div><b>Календар <span>17:30</span></b>Карк: Верх A. Жим штанги лежачи, тяга штанги в нахилі, жим стоячи.</div></div>
+<div class="nt"><div><b>Календар <span>08:30</span></b>Карк: Англійська, слова 15 хв, граматика 30 хв.</div></div></div></div>
+<figcaption><h3>Щоденні нагадування</h3>Розклад із JSON додається в календар телефону, тому нагадає навіть при закритому Telegram.</figcaption></figure>
+<div class="rt"><h3>Перерва в JSON</h3>
+<pre><code>"training": {
+  "rest": 90,        ← для всіх вправ
+  …
+  "bench-press"
+    "rest": 150      ← тільки для жиму
+    "alternatives"
+      "rest": 120    ← для заміни
+}</code></pre>
+<h3>Щоденні нагадування</h3><p>Час для залу, кардіо, мови й книг береться з розділу <code>reminders</code>. Кнопка в налаштуваннях додає його в календар. Якщо пропустив тренування, ворон каркає на екрані «Сьогодні».</p>
+<h3>Коли сигнал працює</h3><p>Вібрація, жовтий екран і каркання спрацьовують, поки застосунок відкритий. Під час тренування Карк просить телефон не гасити екран.</p>
+<h3>Чого не буде</h3><p>Якщо заблокувати телефон або згорнути Telegram, сигналу після підходу не буде. Для цього потрібен сервер, а тут лише GitHub Pages. Коли повернешся, таймер покаже, скільки минуло.</p></div>
+</div></div></section>
+
+<section class="band bone" id="json"><div class="in">
+<h2>Один формат файлу на все</h2>
+<p class="lead">Розділи <code>training</code>, <code>cardio</code>, <code>language</code> і <code>books</code> незалежні. Файл може мати один із них або всі чотири.</p>
+<div class="duo">
+<div><div class="ch"><h3>Приклад програми</h3><button class="cp" data-c="j" id="cj">Копіювати</button></div>
+<pre tabindex="0" style="max-height:662px"><code id="j">{
+  "format": "kark/1",
+  "title": "Весна: сила + англійська",
+  "start": "2027-03-01",
+  "weeks": 8,
+
+  "reminders": {
+    "training": "17:30", "cardio": "17:30", "language": "08:30", "books": "22:00",
+    "missed_days": 2
+  },
+
+  "training": {
+    "id": "upper-lower-4",
+    "title": "Верх / Низ",
+    "rest": 90,
+    "days": [
+      { "id": "upper-a", "title": "Верх A", "weekday": "mon", "exercises": [
+        { "id": "bench-press", "title": "Жим штанги лежачи", "equipment": "barbell",
+          "sets": 4, "reps": "6-8", "weight": 80, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "db-bench-press", "title": "Жим гантелей лежачи", "equipment": "dumbbell", "reps": "8-10", "weight": 30 },
+            { "id": "weighted-dips", "title": "Бруси з вагою", "equipment": "belt", "reps": "8-10", "weight": 15, "rest": 120 },
+            { "id": "chest-press", "title": "Жим у тренажері", "equipment": "machine", "reps": "8-10", "weight": 70 }
+          ] },
+        { "id": "barbell-row", "title": "Тяга штанги в нахилі", "equipment": "barbell",
+          "sets": 4, "reps": "6-8", "weight": 70, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "seated-row", "title": "Тяга блока до пояса", "equipment": "cable", "reps": "8-10", "weight": 60 }
+          ] },
+        { "id": "overhead-press", "title": "Жим стоячи", "equipment": "barbell",
+          "sets": 3, "reps": "8-10", "weight": 45, "rest": 120,
+          "alternatives": [
+            { "id": "db-shoulder-press", "title": "Жим гантелей сидячи", "equipment": "dumbbell", "weight": 18 }
+          ] },
+        { "id": "barbell-curl", "title": "Підйом на біцепс", "equipment": "barbell",
+          "sets": 3, "reps": "10-12", "weight": 30 }
+      ] },
+      { "id": "lower-a", "title": "Низ A", "weekday": "tue", "exercises": [
+        { "id": "back-squat", "title": "Присідання зі штангою", "equipment": "barbell",
+          "sets": 4, "reps": "5-6", "weight": 100, "rest": 180,
+          "progress": { "when": "all_top", "add": 5 },
+          "alternatives": [
+            { "id": "leg-press", "title": "Жим ногами", "equipment": "machine", "reps": "8-10", "weight": 160 }
+          ] },
+        { "id": "romanian-deadlift", "title": "Румунська тяга", "equipment": "barbell",
+          "sets": 3, "reps": "8-10", "weight": 80, "rest": 150 },
+        { "id": "calf-raise", "title": "Підйом на носки", "equipment": "machine",
+          "sets": 4, "reps": "12-15", "weight": 60, "rest": 60 }
+      ] },
+      { "id": "upper-b", "title": "Верх Б", "weekday": "thu", "exercises": [
+        { "id": "pull-up", "title": "Підтягування", "equipment": "belt",
+          "sets": 4, "reps": "6-8", "weight": 0, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "lat-pulldown", "title": "Тяга верхнього блока", "equipment": "cable", "reps": "8-10", "weight": 60 }
+          ] },
+        { "id": "incline-db-press", "title": "Жим гантелей під кутом", "equipment": "dumbbell",
+          "sets": 4, "reps": "8-10", "weight": 26, "rest": 120 },
+        { "id": "lateral-raise", "title": "Розведення в сторони", "equipment": "dumbbell",
+          "sets": 3, "reps": "12-15", "weight": 9, "rest": 60 }
+      ] },
+      { "id": "lower-b", "title": "Низ Б", "weekday": "fri", "exercises": [
+        { "id": "deadlift", "title": "Станова тяга", "equipment": "barbell",
+          "sets": 3, "reps": "4-5", "weight": 120, "rest": 210,
+          "progress": { "when": "all_top", "add": 5 },
+          "alternatives": [
+            { "id": "trap-bar-deadlift", "title": "Тяга з трап-грифом", "equipment": "barbell", "weight": 120 }
+          ] },
+        { "id": "split-squat", "title": "Болгарські випади", "equipment": "dumbbell",
+          "sets": 3, "reps": "8-10", "weight": 16, "rest": 120 },
+        { "id": "leg-curl", "title": "Згинання ніг", "equipment": "machine",
+          "sets": 3, "reps": "10-12", "weight": 40, "rest": 90 }
+      ] }
+    ]
+  },
+
+  "cardio": {
+    "id": "base-cardio",
+    "title": "Витривалість",
+    "sessions": [
+      { "id": "easy-run", "title": "Легкий біг", "weekday": "wed", "kind": "run",
+        "minutes": 30, "pulse": "130-145" },
+      { "id": "bike-intervals", "title": "Інтервали на велосипеді", "weekday": "sat", "kind": "bike",
+        "intervals": { "warmup": 300, "rounds": 8, "work": 60, "rest": 120, "cooldown": 300 } }
+    ]
+  },
+
+  "language": {
+    "id": "english-b2",
+    "title": "Англійська",
+    "level": "B1", "goal": "B2",
+    "week": {
+      "mon": [ { "skill": "vocab", "minutes": 15 }, { "skill": "grammar", "minutes": 30 } ],
+      "tue": [ { "skill": "vocab", "minutes": 15 }, { "skill": "listening", "minutes": 30 } ],
+      "wed": [ { "skill": "vocab", "minutes": 15 }, { "skill": "speaking", "minutes": 30 } ],
+      "thu": [ { "skill": "vocab", "minutes": 15 }, { "skill": "listening", "minutes": 30 } ],
+      "fri": [ { "skill": "vocab", "minutes": 15 }, { "skill": "grammar", "minutes": 30, "note": "Умовні речення" } ],
+      "sat": [ { "skill": "reading", "minutes": 45 }, { "skill": "listening", "minutes": 30 } ]
+    }
+  },
+
+  "books": {
+    "year_goal": 24,
+    "pages_per_day": 20,
+    "queue": [
+      { "title": "Чому ми спимо", "author": "Метью Вокер" },
+      { "title": "Місто", "author": "Валер’ян Підмогильний" },
+      { "title": "Тигролови", "author": "Іван Багряний" }
+    ]
+  }
+}</code></pre></div>
+<div><div class="ch"><h3>Промпт для АІшки</h3><button class="cp" data-c="pr" id="cpr">Копіювати</button></div>
+<pre tabindex="0" style="white-space:pre-wrap;max-height:none"><code id="pr">Склади мені програму й віддай ТІЛЬКИ JSON, без пояснень.
+
+Про мене:
+- ціль: [сила / маса / схуднення / витривалість]
+- стаж і робочі ваги: [жим 80×8, присід 100×6 …]
+- днів на тиждень і обладнання: [4 дні, звичайний зал]
+- болить або не можна: [плече, коліно, нічого]
+- мова: [англійська, зараз B1, хочу B2, 5 годин на тиждень]
+- книги: [24 на рік, теми …]
+
+Правила формату kark/1:
+1. Верхній рівень: format="kark/1", title, start (РРРР-ММ-ДД), weeks.
+2. Розділи: training, cardio, language, books. Непотрібні пропусти.
+3. id англійською через дефіс. Та сама вправа завжди має той самий id.
+4. weekday: mon, tue, wed, thu, fri, sat, sun.
+5. Вправа: id, title, equipment, sets, reps ("6-8"), weight (кг), rest.
+   equipment: barbell, dumbbell, machine, cable, belt, bodyweight.
+   Для dumbbell вага однієї гантелі, для barbell разом із грифом.
+   Не знаєш вагу — став null.
+   rest — перерва між підходами в секундах. training.rest діє для всіх вправ,
+   rest у вправі або в заміні перекриває його. Важкі базові 150–240, дрібні 60–90.
+6. До кожної базової вправи додай 1–3 alternatives зі своєю вагою й повторами.
+7. progress: {"when":"all_top","add":2.5} — додати вагу, коли всі підходи
+   зроблені на верхній межі повторів.
+8. Кардіо: minutes + pulse або intervals (warmup, rounds, work, rest, cooldown у секундах).
+9. Мова: week → день → [{skill, minutes, note}].
+   skill: vocab, grammar, listening, reading, speaking, writing.
+10. Книги: year_goal, pages_per_day, queue → [{title, author}].
+11. reminders: час "ГГ:ХХ" для training, cardio, language, books
+    і missed_days — через скільки пропущених днів нагадати.</code></pre></div>
+</div>
+<div class="duo">
+<div><h3>Що робить імпорт</h3><ul class="pl">
+<li>Приймає файл або вставлений текст. Якщо АІ обгорнула JSON у <code>```</code>, зайве відрізається.</li>
+<li>Новий <code>id</code> програми означає нову програму. Знайомий <code>id</code> оновлює стару, історія лишається.</li>
+<li>Історія вправи тримається на її <code>id</code>. Тому жим з торішньої програми й жим з нової лягають на один графік.</li>
+<li>Заміна бере від основної вправи все, чого в ній не вказано: підходи, повтори, відпочинок.</li></ul></div>
+<div><h3>Якщо файл з помилкою</h3>
+<p>Застосунок каже, де саме проблема, і нічого не зберігає наполовину:</p>
+<pre><code>Верх A, вправа 3 «Жим стоячи»:
+reps має бути числом або "8-10",
+а там "вісім"</code></pre>
+<p>Поруч кнопка «Скопіювати для АІ». Вставляєш у той самий чат і отримуєш виправлений файл.</p></div>
+</div></div></section>
+
+<section class="band" id="styl"><div class="in">
+<h2>Чорне залізо, жовта фарба, зерно</h2>
+<p class="lead">Кольори взяті з твоєї картинки. Жовтий лишається для дії, поточного результату й ворона, тому око одразу знаходить, куди тиснути.</p>
+<div class="sw">
+<div style="background:var(--n),#141412;border:1px solid var(--g)"><b>Гума</b>#141412, фон</div>
+<div style="background:var(--n),#dccb0c;color:#141412"><b>Розмітка</b>#DCCB0C, дія</div>
+<div style="background:#8f917f;color:#141412"><b>Сталь</b>#8F917F, другорядне</div>
+<div style="background:#2c2c28"><b>Гриф</b>#2C2C28, картки</div>
+<div style="background:#ecece2;color:#141412"><b>Крейда</b>#ECECE2, текст</div>
+</div>
+<div class="comp">
+<div><h3>Шрифти</h3><span class="num" style="font-size:58px">85 × 8</span><p>Tektur 800 для заголовків і цифр. Рублений, наче вибитий на млинці.</p><p>Golos Text 400–600 для всього, що читають. Обидва мають і, ї, є, ґ.</p></div>
+<div><h3>Кнопки й рядки</h3><div class="btn">Закрити підхід</div><div class="btn q">Звіт для АІ</div><div class="row" style="background:var(--g)"><i class="ck on"></i><div><b>Присідання</b><span style="font-size:13px">100 кг, 4 × 6</span></div></div><p>Кути прямі, у головної кнопки один зріз. Тіней і градієнтів нема.</p></div>
+<div><h3>Штанга</h3><div id="pls" style="display:grid;gap:4px"></div><p>Фірмовий елемент. Гриф із реальними млинцями на одну сторону, рахує їх сам.</p></div>
+</div>
+<div class="duo"><div><h3>Рух і звук</h3><ul class="pl"><li>Млинець заїжджає на гриф за 150 мс і стає різко, без пружинки.</li><li>Закритий підхід дає коротку вібрацію, рекорд подвійну.</li><li>Каркання за замовчуванням вимкнене. Вмикається в налаштуваннях.</li></ul></div>
+<div><h3>Голос</h3><div class="vo"><div class="h"><span>Так</span><span>Не так</span></div>
+<div><span>Жим 85 × 8. Новий максимум.</span><span>Вау, ти неймовірний!</span></div>
+<div><span>Три дні без залу. Верх A чекає.</span><span>Ти знову все пропустив</span></div>
+<div><span>У вправі 3 нема повторів.</span><span>Упс, щось пішло не так</span></div></div></div></div>
+</div></section>
+
+<section class="band yel" id="voron"><div class="in">
+<h2>Ворон Карк стежить, щоб ти прийшов</h2>
+<p class="lead">Сидить на грифі, говорить мало, пам’ятає всі ваги. Не хвалить за те, що ти відкрив застосунок. Не ображає, коли пропустив.</p>
+<div class="cr">
+<figure><img src="crow/watch-head.svg" alt="Ворон дивиться суворо"><figcaption><h3>Пильнує</h3>Звичайний стан на екрані «Сьогодні». Нагадує цифру з минулого разу.<q>Минулого разу було 82,5.</q></figcaption></figure>
+<figure><img src="crow/caw-head.svg" alt="Ворон каркає"><figcaption><h3>Каркає</h3>Кінець відпочинку, зміна раунду в кардіо, щоденні нагадування.<q>Відпочинок вийшов. До штанги.</q></figcaption></figure>
+<figure><img src="crow/record-head.svg" alt="Ворон тримає в дзьобі млинець на 25 кг"><figcaption><h3>Приніс млинець</h3>Новий рекорд у вправі або закритий тиждень без пропусків.<q>85 на вісім. Вішай ще.</q></figcaption></figure>
+<figure><img src="crow/sleep-head.svg" alt="Ворон спить"><figcaption><h3>Спить</h3>День відпочинку й порожні екрани, де ще нема даних.<q>Сьогодні не тягаєш.</q></figcaption></figure>
+</div>
+<p>Більше ворон ніде не з’являється. Поки йде підхід, його на екрані нема: там потрібне місце для цифр. Та сама голова стоїть на аватарі бота.</p>
+</div></section>
+
+<section class="band" id="tekhnika"><div class="in">
+<h2>Код на GitHub, дані в тебе в Telegram</h2>
+<div class="duo">
+<div><h3>Як влаштовано</h3><ul class="pl">
+<li><b>GitHub Pages</b> роздає звичайні HTML, CSS і JS. Збірки й сервера нема. Запушив, і застосунок оновився сам.</li>
+<li><b>Бот</b> створюється у @BotFather. Його кнопка меню відкриває застосунок. Токен бота у файли репозиторію класти не можна.</li>
+<li><b>На телефоні</b> все пишеться одразу в пам’ять, тому тренування не губиться, навіть якщо в залі зник інтернет.</li>
+<li><b>Копія в Telegram CloudStorage</b> переносить дані між телефоном і комп’ютером. Якщо запис змінено в двох місцях, лишається новіший.</li>
+<li><b>Резервна копія</b> це теж JSON: кнопка копіює все текстом, і його можна закинути назад.</li></ul></div>
+<div><h3>Чи вистачить місця</h3>
+<p>Telegram дає 1024 записи по 4096 символів на людину. Одне тренування займає приблизно 600 символів, тобто 200 тренувань на рік це близько 3% місця.</p>
+<div class="mt" style="max-width:420px"><div><span>Рік тренувань</span><span>≈ 120 тис. символів</span></div><s><i style="width:3%"></i></s><div><span>Ліміт Telegram</span><span>≈ 4,2 млн символів</span></div><s><i style="width:100%;background:var(--b)"></i></s></div>
+<p>Щоб вкластися в кількість записів, логи складаються пачками по місяцях.</p></div>
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Що зберігаємо</th><th>Поля</th></tr></thead><tbody>
+<tr><td>Програма</td><td>увесь імпортований JSON, дата імпорту, чи активна</td></tr>
+<tr><td>Підхід</td><td>дата, вправа, замість якої вправи, вага, повтори, номер підходу</td></tr>
+<tr><td>Кардіо</td><td>дата, сесія, час, дистанція, пульс, важкість 1–10</td></tr>
+<tr><td>Заняття мовою</td><td>дата, навичка, хвилини, нотатка</td></tr>
+<tr><td>Книга</td><td>назва, автор, сторінки, статус, дата завершення</td></tr>
+<tr><td>Ідея</td><td>книга, текст, сторінка, що роблю</td></tr>
+<tr><td>Нотатка</td><td>текст, дата, прив’язка до вправи, книги або мови</td></tr></tbody></table></div>
+<div class="duo">
+<div><h3>Чому без сервера</h3><p>Так простіше: один репозиторій і один бот, нічого не треба оплачувати й оновлювати. Ціна цього рішення одна: нема сповіщення після підходу на заблокованому телефоні.</p></div>
+<div><h3>Приватність</h3><p>Репозиторій для GitHub Pages на безкоштовному тарифі публічний, тож код побачать усі. Твоїх ваг, нотаток і книг там нема. Свої програми й резервні копії туди не клади.</p></div>
+</div></div></section>
+
+<section class="band dark2" id="etapy"><div class="in">
+<h2>Перша версія вже написана</h2>
+<ol class="stg">
+<li><h3>Є</h3><p>Імпорт JSON з перевіркою, день, тренування із замінами, таймер відпочинку, прогрес, рекорди, кардіо, книги, мова, нотатки, звіт для АІ, копія в Telegram, робота без інтернету.</p></li>
+<li><h3>Перевірити на телефоні</h3><p>Силу вібрації, гучність каркання, чи не гасне екран і як твій календар приймає файл.</p></li>
+<li><h3>Далі</h3><p>Те, чого забракне після перших тижнів у залі. Ще можна зробити стікери з вороном.</p></li></ol>
+</div></section>
+
+<script>{
+const $=s=>document.querySelector(s),J=JSON.parse($('#j').textContent),f=n=>String(n).replace('.',','),
+esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const T=[['day','День'],['gym','Зал'],['book','Книги'],['lang','Мова'],['note','Нотатки']];
+document.querySelectorAll('.tb').forEach(t=>t.innerHTML=T.map(([i,n],k)=>`<span class="${k==t.dataset.t?'on':''}"><svg aria-hidden="true"><use href="#i-${i}"/></svg>${n}</span>`).join(''));
+
+// млинці на одну сторону, гриф 20 кг
+const P={25:[84,17,'#dccb0c'],20:[84,15,'#ecece2'],15:[72,14,'#8f917f'],10:[60,12,'#b9bbab'],5:[46,10,'#ecece2'],2.5:[36,8,'#8f917f'],1.25:[28,6,'#b9bbab']};
+const side=kg=>{let r=(kg-20)/2,o=[];for(const p of[25,20,15,10,5,2.5,1.25])while(r>=p-1e-9){o.push(p);r-=p}return o};
+const bar=kg=>`<div class="bar" role="img" aria-label="Гриф, на сторону ${side(kg).map(f).join(' + ')||'нічого'}"><span class="sl"></span><span class="co"></span>${side(kg).map(p=>`<i class="p" style="height:${P[p][0]}px;width:${P[p][1]}px;background:${P[p][2]}"></i>`).join('')}<span class="sl" style="flex:.5"></span></div>`;
+$('#pls').innerHTML=[60,100,142.5].map(k=>`<div style="display:grid;grid-template-columns:78px 1fr;align-items:center"><span class="num" style="font-size:22px">${f(k)}</span>${bar(k)}</div>`).join('');
+
+$('#rb').innerHTML=bar(85);
+
+// тренування
+const E={rest:J.training.rest,...J.training.days[0].exercises[0]},V=[{...E,weight:85},...E.alternatives.map(a=>({...E,...a}))].map(v=>({...v,done:[]}));
+V[0].done=[8,7];let c=0,open=false,left=0,tm;
+const unit={barbell:'разом із грифом',dumbbell:'одна гантель',belt:'вага на поясі',machine:'вага на тренажері'};
+const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function work(){const v=V[c],top=+v.reps.split('-')[1],n=v.done.length;
+$('#work').innerHTML=`<div><h4>${esc(v.title)}</h4><span class="mut">${v.sets} × ${v.reps}${c?', заміна жиму штанги':', минулого разу 82,5 × 8'}</span></div>
+<button class="tog" id="tog">Замінити вправу</button>
+${v.equipment=='barbell'?bar(v.weight):''}
+<div class="stp"><button id="mn" aria-label="Менше">−</button><div><span class="num">${f(v.weight)}</span> кг<br><span class="mut">${v.equipment=='barbell'?(side(v.weight).map(f).join(' + ')||'порожній гриф')+' на сторону':unit[v.equipment]}</span></div><button id="pl" aria-label="Більше">+</button></div>
+<div style="display:grid;gap:3px">${Array.from({length:v.sets},(_,i)=>`<div class="st ${i==n?'now':''}"><span>Підхід ${i+1}</span><span>${f(v.weight)} кг</span><span>× ${v.done[i]??top}</span><i class="ck ${i<n?'on':''}"></i></div>`).join('')}</div>
+<button class="btn" id="go" style="margin-top:auto">${n<v.sets?'Закрити підхід '+(n+1):'Почати спочатку'}</button>
+<div class="mut" style="text-align:center" id="rs">${left?'Відпочинок '+mm(left):'Відпочинок між підходами '+mm(v.rest)}</div>`;
+$('#sheet').innerHTML=open?`<div class="sheet"><b style="font:800 19px/1.1 var(--d)">Чим замінити</b>${V.map((a,i)=>`<button class="o ${i==c?'on':''}" data-i="${i}"><span><b>${esc(a.title)}</b><span class="mut">${i?a.sets+' × '+a.reps+', '+unit[a.equipment]:'за програмою'}</span></span><span class="num">${f(a.weight)} кг</span></button>`).join('')}<span class="mut">Наступного разу програма знову поставить штангу.</span></div>`:'';
+const on=(s,g)=>$(s).addEventListener('click',()=>{g();work();$(s)?.focus({preventScroll:true})});
+on('#tog',()=>open=!open);on('#mn',()=>v.weight=Math.max(v.equipment=='barbell'?20:0,v.weight-2.5));on('#pl',()=>v.weight=Math.min(260,v.weight+2.5));
+on('#go',()=>{clearInterval(tm);if(n<v.sets){v.done.push(top);left=n+1<v.sets?v.rest:0;if(left)tm=setInterval(()=>{left--;if(left<=0){clearInterval(tm);left=0}$('#rs').textContent=left?'Відпочинок '+mm(left):'Відпочинок вийшов. До штанги.'},1000)}else{v.done=[];left=0}});
+document.querySelectorAll('#sheet .o').forEach(b=>b.addEventListener('click',()=>{c=+b.dataset.i;open=false;clearInterval(tm);left=0;work();$('#tog').focus({preventScroll:true})}))}
+work();
+
+// графік робочої ваги
+const D=[['4 січ',72.5],['11 січ',72.5],['18 січ',75],['25 січ',75],['1 лют',75],['8 лют',77.5],['15 лют',77.5],['22 лют',77.5],['1 бер',80],['8 бер',82.5],['15 бер',85]];
+let hi=D.length-1;
+function draw(){const s=$('#ch'),w=s.clientWidth,h=170;if(!w)return;const x=i=>30+i*(w-46)/(D.length-1),y=v=>h-26-(v-70)/20*(h-44);
+s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=[70,80,90].map(v=>`<path d="M30 ${y(v)}H${w}" stroke="#2c2c28"/><text x="0" y="${y(v)+4}" fill="#b9bbab" font-size="13">${v}</text>`).join('')
++`<path d="M${x(hi)} 14V${h-26}" stroke="#8f917f"/><path d="M${D.map((d,i)=>x(i)+' '+y(d[1])).join('L')}" fill="none" stroke="#dccb0c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(hi)}" cy="${y(D[hi][1])}" r="6" fill="#dccb0c" stroke="#141412" stroke-width="2"/>
+<text x="30" y="${h-6}" fill="#b9bbab" font-size="13">${D[0][0]}</text><text x="${w}" y="${h-6}" text-anchor="end" fill="#b9bbab" font-size="13">${D.at(-1)[0]}</text>`;
+$('#ro').textContent=D[hi][0]+': '+f(D[hi][1])+' кг'}
+$('#ch').addEventListener('pointermove',e=>{const r=$('#ch').getBoundingClientRect();hi=Math.max(0,Math.min(D.length-1,Math.round((e.clientX-r.left-30)/(r.width-46)*(D.length-1))));draw()});
+$('#ch').addEventListener('pointerleave',()=>{hi=D.length-1;draw()});
+const chartRO=new ResizeObserver(draw);chartRO.observe($('#ch'));
+
+$('#rnd').innerHTML=Array.from({length:8},(_,i)=>`<i class="${i<4?'d':i==4?'n':''}"></i><i class="r ${i<4?'d':''}"></i>`).join('');
+
+// мова: план з JSON, факт за пн–чт
+const S={vocab:'Слова',grammar:'Граматика',listening:'Слухання',speaking:'Розмова',reading:'Читання'},pl={},dn={};
+for(const[d,b]of Object.entries(J.language.week))for(const k of b){pl[k.skill]=(pl[k.skill]||0)+k.minutes;if('mon tue wed thu'.includes(d))dn[k.skill]=(dn[k.skill]||0)+k.minutes}
+$('#lang').innerHTML=Object.entries(S).map(([k,n])=>`<div class="mt"><div><span>${n}</span><span class="mut">${dn[k]||0} з ${pl[k]} хв</span></div><s><i style="width:${(dn[k]||0)/pl[k]*100}%"></i></s></div>`).join('');
+
+// імпорт
+const X=J.training.days.flatMap(d=>d.exercises),sum=Object.values(pl).reduce((a,b)=>a+b,0);
+$('#imp').innerHTML=`<div><h4>${esc(J.title)}</h4><span class="mut">${J.weeks} тижнів, з 1 березня</span></div>`
++[['Тренування',`Днів: ${J.training.days.length}, вправ: ${X.length}, замін: ${X.flatMap(e=>e.alternatives||[]).length}`],['Кардіо',`Сесій на тиждень: ${J.cardio.sessions.length}`],['Мова',`${J.language.title}, ${sum} хв/тиждень`],['Книги',`У черзі: ${J.books.queue.length}, ціль на рік: ${J.books.year_goal}`],['Нагадування',`Зал ${J.reminders.training}, мова ${J.reminders.language}`]].map(([a,b])=>`<div class="row"><i class="ck on"></i><div><b>${a}</b><span class="mut">${esc(b)}</span></div></div>`).join('')
++`<div class="qt"><span>Жим штанги вже є в записах, графік продовжиться.</span></div><div style="margin-top:auto;display:grid;gap:8px"><div class="btn">Почати програму</div><div class="btn q">Вибрати інший файл</div></div>`;
+
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=$('#'+b.dataset.c);try{await navigator.clipboard.writeText(t.textContent);b.textContent='Скопійовано'}catch{const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Виділено, тисни Ctrl+C'}setTimeout(()=>b.textContent='Копіювати',2200)}));
+}</script></body></html>

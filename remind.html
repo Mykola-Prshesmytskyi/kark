@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Карк: нагадування в календар</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<style>html,body{height:auto;overflow:auto}body{display:block;padding:20px 16px 40px}body>*{margin-bottom:16px}a.btn{text-decoration:none}a.tog{display:grid;place-items:center;text-decoration:none}</style>
+</head>
+<body>
+<h1>Нагадування</h1>
+<p id="msg">Додай розклад у календар телефону, і він нагадає навіть тоді, коли Telegram закритий.</p>
+<a class="btn" id="ics" download="kark.ics">Додати все в календар</a>
+<p class="mut">На Android файл може спершу завантажитися: відкрий його й вибери календар. Якщо не вийшло, додай події по одній через Google Календар.</p>
+<section id="list"></section>
+<script>
+{
+  // Дані приходять після # в адресі, тож на сервер вони не потрапляють
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), IDX = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 0 }, UA = { MO: 'Пн', TU: 'Вт', WE: 'Ср', TH: 'Чт', FR: 'Пт', SA: 'Сб', SU: 'Нд' };
+  const p2 = n => String(n).padStart(2, '0');
+  let D = null;
+  try {
+    const b = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    D = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    if (!/^\d{4}-\d\d-\d\d$/.test(D.f) || !/^\d{4}-\d\d-\d\d$/.test(D.u) || !D.e.every(e => /^\d\d:\d\d$/.test(e.t) && e.d.length && e.d.every(d => d in IDX))) D = null;
+  } catch { D = null; }
+  if (!D) { document.querySelector('#msg').textContent = 'Тут порожньо. Відкрий цю сторінку з налаштувань Карка.'; document.querySelector('#ics').remove(); }
+  else {
+    // перша дата події: найближчий потрібний день тижня
+    const ev = D.e.map(e => {
+      const [y, m, d] = D.f.split('-').map(Number), [h, mi] = e.t.split(':').map(Number), s = new Date(y, m - 1, d, h, mi);
+      while (!e.d.some(x => IDX[x] === s.getDay())) s.setDate(s.getDate() + 1);
+      const st = x => `${x.getFullYear()}${p2(x.getMonth() + 1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
+      return { ...e, a: st(s), b: st(new Date(s.getTime() + 15 * 6e4)), r: `RRULE:FREQ=WEEKLY;BYDAY=${e.d.join(',')};UNTIL=${D.u.replace(/-/g, '')}T235959` };
+    });
+    const q = s => String(s).replace(/\\/g, '\\\\').replace(/[;,]/g, c => '\\' + c).replace(/\r?\n/g, '\\n');
+    // рядок ics не довший за 75 байтів
+    const fold = l => { const o = []; let c = '', n = 0; for (const ch of l) { const k = new TextEncoder().encode(ch).length; if (n + k > 73) { o.push(c); c = ' '; n = 1; } c += ch; n += k; } return [...o, c].join('\r\n'); };
+    const now = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kark//UA', 'CALSCALE:GREGORIAN', ...ev.flatMap((e, i) => ['BEGIN:VEVENT', `UID:kark-${i}-${e.a}@kark`, `DTSTAMP:${now}`, `DTSTART:${e.a}`, `DTEND:${e.b}`, e.r, `SUMMARY:${q(e.s)}`, ...(e.n ? [`DESCRIPTION:${q(e.n)}`] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${q(e.s)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+    window.ICS = ics;
+    document.querySelector('#ics').href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    document.querySelector('#list').innerHTML = ev.map(e => `<div class="row"><span class="g"><b>${esc(e.s.replace('Карк: ', ''))}</b><small>${e.d.length === 7 ? 'щодня' : e.d.map(d => UA[d]).join(', ')}, ${e.t}</small></span><a class="tog" target="_blank" rel="noopener" href="${esc('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.s, details: e.n, dates: e.a + '/' + e.b, recur: e.r }))}">Google</a></div>`).join('');
+  }
+}
+</script>
+</body>
+</html>

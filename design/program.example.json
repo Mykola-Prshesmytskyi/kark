@@ -1,0 +1,113 @@
+{
+  "format": "kark/1",
+  "title": "Весна: сила + англійська",
+  "start": "2027-03-01",
+  "weeks": 8,
+
+  "reminders": {
+    "training": "17:30", "cardio": "17:30", "language": "08:30", "books": "22:00",
+    "missed_days": 2
+  },
+
+  "training": {
+    "id": "upper-lower-4",
+    "title": "Верх / Низ",
+    "rest": 90,
+    "days": [
+      { "id": "upper-a", "title": "Верх A", "weekday": "mon", "exercises": [
+        { "id": "bench-press", "title": "Жим штанги лежачи", "equipment": "barbell",
+          "sets": 4, "reps": "6-8", "weight": 80, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "db-bench-press", "title": "Жим гантелей лежачи", "equipment": "dumbbell", "reps": "8-10", "weight": 30 },
+            { "id": "weighted-dips", "title": "Бруси з вагою", "equipment": "belt", "reps": "8-10", "weight": 15, "rest": 120 },
+            { "id": "chest-press", "title": "Жим у тренажері", "equipment": "machine", "reps": "8-10", "weight": 70 }
+          ] },
+        { "id": "barbell-row", "title": "Тяга штанги в нахилі", "equipment": "barbell",
+          "sets": 4, "reps": "6-8", "weight": 70, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "seated-row", "title": "Тяга блока до пояса", "equipment": "cable", "reps": "8-10", "weight": 60 }
+          ] },
+        { "id": "overhead-press", "title": "Жим стоячи", "equipment": "barbell",
+          "sets": 3, "reps": "8-10", "weight": 45, "rest": 120,
+          "alternatives": [
+            { "id": "db-shoulder-press", "title": "Жим гантелей сидячи", "equipment": "dumbbell", "weight": 18 }
+          ] },
+        { "id": "barbell-curl", "title": "Підйом на біцепс", "equipment": "barbell",
+          "sets": 3, "reps": "10-12", "weight": 30 }
+      ] },
+      { "id": "lower-a", "title": "Низ A", "weekday": "tue", "exercises": [
+        { "id": "back-squat", "title": "Присідання зі штангою", "equipment": "barbell",
+          "sets": 4, "reps": "5-6", "weight": 100, "rest": 180,
+          "progress": { "when": "all_top", "add": 5 },
+          "alternatives": [
+            { "id": "leg-press", "title": "Жим ногами", "equipment": "machine", "reps": "8-10", "weight": 160 }
+          ] },
+        { "id": "romanian-deadlift", "title": "Румунська тяга", "equipment": "barbell",
+          "sets": 3, "reps": "8-10", "weight": 80, "rest": 150 },
+        { "id": "calf-raise", "title": "Підйом на носки", "equipment": "machine",
+          "sets": 4, "reps": "12-15", "weight": 60, "rest": 60 }
+      ] },
+      { "id": "upper-b", "title": "Верх Б", "weekday": "thu", "exercises": [
+        { "id": "pull-up", "title": "Підтягування", "equipment": "belt",
+          "sets": 4, "reps": "6-8", "weight": 0, "rest": 150,
+          "progress": { "when": "all_top", "add": 2.5 },
+          "alternatives": [
+            { "id": "lat-pulldown", "title": "Тяга верхнього блока", "equipment": "cable", "reps": "8-10", "weight": 60 }
+          ] },
+        { "id": "incline-db-press", "title": "Жим гантелей під кутом", "equipment": "dumbbell",
+          "sets": 4, "reps": "8-10", "weight": 26, "rest": 120 },
+        { "id": "lateral-raise", "title": "Розведення в сторони", "equipment": "dumbbell",
+          "sets": 3, "reps": "12-15", "weight": 9, "rest": 60 }
+      ] },
+      { "id": "lower-b", "title": "Низ Б", "weekday": "fri", "exercises": [
+        { "id": "deadlift", "title": "Станова тяга", "equipment": "barbell",
+          "sets": 3, "reps": "4-5", "weight": 120, "rest": 210,
+          "progress": { "when": "all_top", "add": 5 },
+          "alternatives": [
+            { "id": "trap-bar-deadlift", "title": "Тяга з трап-грифом", "equipment": "barbell", "weight": 120 }
+          ] },
+        { "id": "split-squat", "title": "Болгарські випади", "equipment": "dumbbell",
+          "sets": 3, "reps": "8-10", "weight": 16, "rest": 120 },
+        { "id": "leg-curl", "title": "Згинання ніг", "equipment": "machine",
+          "sets": 3, "reps": "10-12", "weight": 40, "rest": 90 }
+      ] }
+    ]
+  },
+
+  "cardio": {
+    "id": "base-cardio",
+    "title": "Витривалість",
+    "sessions": [
+      { "id": "easy-run", "title": "Легкий біг", "weekday": "wed", "kind": "run",
+        "minutes": 30, "pulse": "130-145" },
+      { "id": "bike-intervals", "title": "Інтервали на велосипеді", "weekday": "sat", "kind": "bike",
+        "intervals": { "warmup": 300, "rounds": 8, "work": 60, "rest": 120, "cooldown": 300 } }
+    ]
+  },
+
+  "language": {
+    "id": "english-b2",
+    "title": "Англійська",
+    "level": "B1", "goal": "B2",
+    "week": {
+      "mon": [ { "skill": "vocab", "minutes": 15 }, { "skill": "grammar", "minutes": 30 } ],
+      "tue": [ { "skill": "vocab", "minutes": 15 }, { "skill": "listening", "minutes": 30 } ],
+      "wed": [ { "skill": "vocab", "minutes": 15 }, { "skill": "speaking", "minutes": 30 } ],
+      "thu": [ { "skill": "vocab", "minutes": 15 }, { "skill": "listening", "minutes": 30 } ],
+      "fri": [ { "skill": "vocab", "minutes": 15 }, { "skill": "grammar", "minutes": 30, "note": "Умовні речення" } ],
+      "sat": [ { "skill": "reading", "minutes": 45 }, { "skill": "listening", "minutes": 30 } ]
+    }
+  },
+
+  "books": {
+    "year_goal": 24,
+    "pages_per_day": 20,
+    "queue": [
+      { "title": "Чому ми спимо", "author": "Метью Вокер" },
+      { "title": "Місто", "author": "Валер’ян Підмогильний" },
+      { "title": "Тигролови", "author": "Іван Багряний" }
+    ]
+  }
+}
